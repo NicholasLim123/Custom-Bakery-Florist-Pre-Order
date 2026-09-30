@@ -1,0 +1,16 @@
+﻿<form action="/Admin/Login" method="post">
+    <label class="form-label">User</label>
+    <input class="form-control" type="text" name="AdminName" value="xXCoolAdminXx" required />
+    <br />
+    <label class="form-label">Password</label>
+    <input class="form-control" type="password" name="Password" value="1Admin1" required />
+    <br />
+    <input class="btn" type="submit" value="Submit" />
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-error">
+        @ViewBag.Error
+    </div>
+}
