@@ -22,15 +22,17 @@ namespace ATM_System.Data
         {
         }
 
-        public async void HandleSaveChangesAsync()
+        public async Task<bool> HandleSaveChangesAsync(bool ignoreErrLog=false)
         {
             try
             {
                 await this.SaveChangesAsync();
+                return true;
             }
             catch (DbUpdateException err)
             {
-                Console.WriteLine(err);
+                if (!ignoreErrLog) Console.WriteLine(err);
+                return false;
             }
         }
 
