@@ -1,1 +1,34 @@
-﻿
+﻿<div>
+    <a class="btn btn-primary"
+    asp-controller="Admin"
+    asp-action="CustomerStuff"
+    asp-route-id="@Model.AdminID">
+    Customers
+</a>
+</div>
+<br />
+<div>
+    <a class="btn btn-primary"
+    asp-controller="Admin"
+    asp-action="ProductStuff"
+    asp-route-id="@Model.AdminID">
+    Products
+</a>
+</div>
+<br />
+<div>
+    <a class="btn btn-primary"
+    asp-controller="Admin"
+    asp-action="DeliveryStuff"
+    asp-route-id="@Model.AdminID">
+    Deliveries
+</a>
+</div>
+<br />
+<div>
+    <a class="btn btn-secondary"
+    asp-controller="Home"
+    asp-action="Index">
+    Log Out
+</a>
+</div>

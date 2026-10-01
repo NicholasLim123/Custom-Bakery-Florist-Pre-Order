@@ -1,0 +1,16 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.Models.Product
+
+<h2>Product Details</h2>
+
+<div>
+    <p><strong>Name:</strong> @Model.ProductName</p>
+    <p><strong>Category:</strong> @Model.Category.CategoryName</p>
+    <p><strong>Price:</strong> RM @Model.Price</p>
+    <p><strong>Image:</strong> @Model.Thumbnail</p>
+</div>
+
+<a class="btn btn-secondary"
+   asp-controller="Admin"
+   asp-action="ProductStuff">
+    Back to Products
+</a>

@@ -1,0 +1,52 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.Models.Customer
+<h2>Customer Details</h2>
+
+<div>
+    <h4>@Model.CustomerName</h4>
+
+    <p><strong>Email:</strong> @Model.Email</p>
+
+    <p><strong>Status:</strong> @Model.Status</p>
+
+    @if (Model.SuspensionPeriod != null)
+    {
+        <p>
+            <strong>Suspension Period:</strong>
+            @Model.SuspensionPeriod
+        </p>
+    }
+</div>
+<br />
+<h3>Orders</h3>
+
+@if (Model.PreOrders.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Delivery Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var order in Model.PreOrders)
+            {
+                <tr>
+                    <td>@order.PreOrderID</td>
+                    <td>@order.DeliveryDate</td>
+                    <td>@order.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+else
+{
+    <p>This customer has no orders.</p>
+}
+<div>
+    <a class="btn btn-secondary" asp-controller="Admin" asp-action="CustomerStuff">Revert</a>
+</div>

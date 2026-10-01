@@ -1,0 +1,41 @@
+﻿@model IEnumerable<Custom_Bakery___Florist_Pre_Order.Models.Customer>
+<h2>Customers</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Orders</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var customer in Model)
+        {
+            <tr>
+                <td>@customer.CustomerName</td>
+                <td>@customer.Email</td>
+                <td>@customer.Status</td>
+                <td>@customer.PreOrders.Count</td>
+
+                <td>
+                    <a class="btn btn-primary"
+                       asp-controller="Admin"
+                       asp-action="CustomerDetails"
+                       asp-route-id="@customer.CustomerID">
+                        View
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a class="btn btn-secondary"
+   asp-controller="Admin"
+   asp-action="Index"
+   asp-route-id="@ViewBag.AdminID">
+    Revert
+</a>
