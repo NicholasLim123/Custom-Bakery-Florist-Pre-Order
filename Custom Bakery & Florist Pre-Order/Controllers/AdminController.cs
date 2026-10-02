@@ -17,7 +17,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         {
             return View();
         }
-        [HttpPost]
+        [HttpPost] //the login, duh
         public async Task<IActionResult> Login(Admin admin)
         {
             var log = await db.Admins
@@ -25,7 +25,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             if (log == null)
             {
-                TempData["Error"] = "Non-existent User.";
+                ViewBag.Error = "Non-existent User.";
                 return View();
             }
             if (log.Password != admin.Password)
@@ -44,7 +44,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             }
             return View(adm);
         }
-        [HttpGet]
+        [HttpGet] //beginning of View customer's details and shit
         public async Task<IActionResult> CustomerStuff(int id)
         {
             var adm = await db.Admins.FindAsync(id);
@@ -76,7 +76,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             return View(customer);
         }
-        [HttpGet]
+        [HttpGet] //the beginning of product related shit (info, management yare yare yada)
         public async Task<IActionResult> ProductStuff(int id)
         {
             var adm = await db.Admins.FindAsync(id);
@@ -108,7 +108,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             return View(product);
         }
-        [HttpGet]
+        [HttpGet] //the beginning of Delivery details made by customers or if its available for use
         public async Task<IActionResult> DeliveryStuff(int id, DateOnly? date)
         {
             var adm = await db.Admins.FindAsync(id);
@@ -118,8 +118,8 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                 return RedirectToAction("Login");
             }
 
-            DateOnly selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today.AddDays(2));
-
+            DateOnly selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today.AddDays(2)); //this is for if user's date order is null
+                                                        //"use the date the user provided. If they didn't provide one, use the date 2 days from today."
             var timeSlots = await db.TimeSlots
                 .Where(t => t.IsActive)
                 .OrderBy(t => t.StartTime)
@@ -160,7 +160,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             return View(slots);
         }
-        [HttpGet]
+        [HttpGet] //the beginning of an edit for delivery
         public async Task<IActionResult> ChangeDeliveryTime(int orderId, int adminId)
         {
             var order = await db.PreOrders
@@ -182,7 +182,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             return View(order);
         }
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [ValidateAntiForgeryToken] //a security feature that helps protect a form from csrf (cross-site request forgery) attacks
         public async Task<IActionResult> ChangeDeliveryTime(
          int orderId,
          int adminId,
@@ -219,7 +219,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             if (ordersTaken >= capacity)
             {
-                ModelState.AddModelError(
+                ModelState.AddModelError( //adds an error message to the modelstate
                     "",
                     "This delivery slot is full.");
                 return View(order);
