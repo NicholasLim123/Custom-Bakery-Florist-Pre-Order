@@ -22,7 +22,6 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         {
             var log = await db.Admins
                 .FirstOrDefaultAsync(u => u.AdminName == admin.AdminName);
-
             if (log == null)
             {
                 ViewBag.Error = "Non-existent User.";
@@ -30,7 +29,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             }
             if (log.Password != admin.Password)
             {
-                ViewBag.Error = "Wrong pass. ";
+                ViewBag.Error = "Wrong pass or name. ";
                 return View();
             }
             return RedirectToAction(nameof(Index), new { id = log.AdminID });
@@ -48,18 +47,14 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         public async Task<IActionResult> CustomerStuff(int id)
         {
             var adm = await db.Admins.FindAsync(id);
-
             if (adm == null)
             {
                 return RedirectToAction("Login");
             }
-
             var customers = await db.Customers
                 .Include(c => c.PreOrders)
                 .ToListAsync();
-
             ViewBag.AdminID = id;
-
             return View(customers);
         }
         [HttpGet]
@@ -68,30 +63,24 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             var customer = await db.Customers
                 .Include(c => c.PreOrders)
                 .FirstOrDefaultAsync(c => c.CustomerID == id);
-
             if (customer == null)
             {
                 return NotFound();
             }
-
             return View(customer);
         }
         [HttpGet] //the beginning of product related shit (info, management yare yare yada)
         public async Task<IActionResult> ProductStuff(int id)
         {
             var adm = await db.Admins.FindAsync(id);
-
             if (adm == null)
             {
                 return RedirectToAction("Login");
             }
-
             var products = await db.Products
                 .Include(p => p.Category)
                 .ToListAsync();
-
             ViewBag.AdminID = id;
-
             return View(products);
         }
         [HttpGet]
@@ -100,35 +89,29 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             var product = await db.Products
                 .Include(p => p.Category)
                 .FirstOrDefaultAsync(p => p.ProductID == id);
-
             if (product == null)
             {
                 return NotFound();
             }
-
             return View(product);
         }
         [HttpGet] //the beginning of Delivery details made by customers or if its available for use
         public async Task<IActionResult> DeliveryStuff(int id, DateOnly? date)
         {
             var adm = await db.Admins.FindAsync(id);
-
             if (adm == null)
             {
                 return RedirectToAction("Login");
             }
-
             DateOnly selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today.AddDays(2)); //this is for if user's date order is null
                                                         //"use the date the user provided. If they didn't provide one, use the date 2 days from today."
             var timeSlots = await db.TimeSlots
                 .Where(t => t.IsActive)
                 .OrderBy(t => t.StartTime)
                 .ToListAsync();
-
             var overrides = await db.SlotCapacityOverrides
                 .Where(o => o.Date == selectedDate)
                 .ToListAsync();
-
             var orders = await db.PreOrders
                 .Where(o => o.DeliveryDate == selectedDate)
                 .ToListAsync();
@@ -137,14 +120,12 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             {
                 var capacityOverride = overrides
                     .FirstOrDefault(o => o.TimeSlotID == slot.TimeSlotID);
-
                 int capacity = capacityOverride?.Capacity ?? slot.DefaultCapacity;
-
                 int ordersTaken = orders.Count(o =>
                     o.TimeSlotID == slot.TimeSlotID &&
                     o.Status != DeliveryStatus.Cancelled);
 
-                return new ViewModels.DeliverySlotViewModel
+                return new ViewModels.DeliverySlotViewModel //uses a ViewModel
                 {
                     TimeSlotID = slot.TimeSlotID,
                     Name = slot.Name,
@@ -154,10 +135,8 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     OrdersTaken = ordersTaken
                 };
             }).ToList();
-
             ViewBag.AdminID = id;
             ViewBag.SelectedDate = selectedDate;
-
             return View(slots);
         }
         [HttpGet] //the beginning of an edit for delivery
@@ -165,20 +144,16 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         {
             var order = await db.PreOrders
                 .FirstOrDefaultAsync(o => o.PreOrderID == orderId);
-
             if (order == null)
             {
                 return NotFound();
             }
-
             var timeSlots = await db.TimeSlots
                 .Where(t => t.IsActive)
                 .OrderBy(t => t.StartTime)
                 .ToListAsync();
-
             ViewBag.AdminID = adminId;
             ViewBag.TimeSlots = timeSlots;
-
             return View(order);
         }
         [HttpPost]
@@ -190,33 +165,28 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         {
             var order = await db.PreOrders
                 .FirstOrDefaultAsync(o => o.PreOrderID == orderId);
-
             if (order == null)
             {
                 return NotFound();
             }
-
             var slot = await db.TimeSlots
                 .FirstOrDefaultAsync(t => t.TimeSlotID == timeSlotId);
-
             if (slot == null)
             {
                 return NotFound();
             }
-
             var capacityOverride = await db.SlotCapacityOverrides
                 .FirstOrDefaultAsync(o =>
                     o.Date == order.DeliveryDate &&
                     o.TimeSlotID == timeSlotId);
-
-            int capacity = capacityOverride?.Capacity ?? slot.DefaultCapacity;
+            int capacity = capacityOverride?.Capacity ?? slot.DefaultCapacity; 
+             //stores the max number of active orders that a particular delivery slot can accept for the selected date
 
             int ordersTaken = await db.PreOrders.CountAsync(o =>
                 o.DeliveryDate == order.DeliveryDate &&
                 o.TimeSlotID == timeSlotId &&
                 o.PreOrderID != orderId &&
                 o.Status.ToString() != "Cancelled");
-
             if (ordersTaken >= capacity)
             {
                 ModelState.AddModelError( //adds an error message to the modelstate
@@ -224,11 +194,8 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     "This delivery slot is full.");
                 return View(order);
             }
-
             order.TimeSlotID = timeSlotId;
-
             await db.SaveChangesAsync();
-
             return RedirectToAction(
                 "DeliveryStuff",
                 new
