@@ -1,0 +1,50 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomerRegistrationViewModel
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger text-danger">
+        @err
+    </div>
+}
+
+<form asp-action="Register" method="post">
+    <label class="form-label">Name</label>
+    <input class="form-control" asp-for="CustomerName" type="ttext"/>
+    <span class="text-danger" asp-validation-for="CustomerName"></span>
+    <br />
+
+    <label class="form-label">Email</label>
+    <input class="form-control" asp-for="Email" type="email"/>
+    <span class="text-danger" asp-validation-for="Email"></span>
+    <br />
+
+    <label class="form-label">Password</label>
+    <input id="pass-input" class="form-control" asp-for="Password" type="password" />
+    <span class="text-danger" asp-validation-for="Password"></span>
+    <br />
+
+    <label class="form-label">Confirm Password</label>
+    <input class="form-control" type="password" id="confirm-pass-input" required />
+    <span class="text-danger" id="confirm-pass-span"></span>
+    <br />
+
+    <input class="btn btn-primary" type="submit" value="Register"/>
+</form>
+
+<script>
+    const password_input = document.getElementById("pass-input");
+    const cpassword_input = document.getElementById("confirm-pass-input");
+    const cpassword_span = document.getElementById("confirm-pass-span");
+
+    function check() {
+        if (cpassword_input.value !== password_input.value) {
+            cpassword_span.textContent = "Password does not match.";
+            return;
+        }
+
+        cpassword_span.textContent = "";
+    }
+
+    password_input.addEventListener("input", check)
+    cpassword_input.addEventListener("input", check)
+</script>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query.Internal;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -14,7 +15,10 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         public ProductCategory Category { get; set; }
 
         [Required]
-        public string ProductName { get; set; }
+        [MinLength(3, ErrorMessage = "Minimal length of 3 characters.")]
+        public string ProductName { get => _productName; set => _productName = value?.Trim() ?? ""; }
+        private string _productName = "";
+
         [Required]
         [Precision(18, 2)]
         public decimal Price { get; set; }

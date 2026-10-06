@@ -1,7 +1,7 @@
 ﻿using Custom_Bakery___Florist_Pre_Order.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace ATM_System.Data
+namespace Custom_Bakery___Florist_Pre_Order.Data
 {
     public class AppDbContext : DbContext
     {

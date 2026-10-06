@@ -1,0 +1,25 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomerLoginViewModel
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger text-danger">
+        @err
+    </div>
+}
+
+<form asp-action="Login" method="post">
+    <label class="form-label">Username or Email</label>
+    <input class="form-control" asp-for="User" type="text" />
+    <span class="text-danger" asp-validation-for="User"></span>
+    <br />
+
+    <label class="form-label">Password</label>
+    <input id="pass-input" class="form-control" asp-for="Password" type="password" />
+    <span class="text-danger" asp-validation-for="Password"></span>
+    <br />
+
+    <input type="checkbox" name="keepLogged" hidden/>
+    <br />
+
+    <input class="btn btn-primary" type="submit" value="Log in" style="margin-top: 10px" />
+</form>

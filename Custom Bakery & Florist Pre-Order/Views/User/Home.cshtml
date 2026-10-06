@@ -1,0 +1,8 @@
+﻿@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger text-danger">
+        @err
+    </div>
+}
+
+<a class="btn btn-primary" asp-action="Logout">Log out</a>
