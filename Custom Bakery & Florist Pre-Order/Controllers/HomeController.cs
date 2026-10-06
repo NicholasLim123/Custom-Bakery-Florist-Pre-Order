@@ -1,3 +1,4 @@
+using Custom_Bakery___Florist_Pre_Order.Data;
 using Custom_Bakery___Florist_Pre_Order.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
@@ -6,8 +7,15 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        AppDbContext db;
+        public HomeController(AppDbContext db)
         {
+            this.db = db;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            
             return View();
         }
 

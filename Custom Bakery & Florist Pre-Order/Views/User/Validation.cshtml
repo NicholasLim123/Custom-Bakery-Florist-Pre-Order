@@ -1,0 +1,420 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.ViewModels.ValidationViewModel
+
+@{
+    ViewData["Title"] = "Email verification";
+}
+
+<style>
+    .verification-page {
+        min-height: 70vh;
+        display: grid;
+        place-items: center;
+        padding: 40px 16px;
+        background: #faf7f2;
+    }
+
+    .verification-card {
+        width: 100%;
+        max-width: 460px;
+        padding: 40px 28px;
+        background: #fff;
+        border: 1px solid #eee5da;
+        border-radius: 24px;
+        box-shadow: 0 16px 48px rgba(70, 47, 25, .08);
+        text-align: center;
+    }
+
+    .verification-icon {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 20px;
+        border-radius: 20px;
+        background: #f5ede2;
+        color: #8b633e;
+    }
+
+    .verification-card h1 {
+        margin: 0 0 10px;
+        color: #382c23;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .verification-description {
+        margin: 0;
+        color: #7a7067;
+        line-height: 1.6;
+    }
+
+    .otp-status {
+        margin: 20px 0;
+        color: #7a7067;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .otp-status[data-state="success"] {
+        color: #34704a;
+    }
+
+    .otp-status[data-state="error"] {
+        color: #b13c3c;
+    }
+
+    .otp-label {
+        display: block;
+        margin-bottom: 12px;
+        color: #55483c;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .otp-boxes {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .otp-digit {
+        width: 52px;
+        height: 60px;
+        padding: 0;
+        border: 1.5px solid #ded6cc;
+        border-radius: 12px;
+        background: #fcfaf7;
+        color: #382c23;
+        text-align: center;
+        font-size: 26px;
+        font-weight: 600;
+        caret-color: #8b633e;
+        transition: border-color .15s, box-shadow .15s;
+    }
+
+    .otp-digit:focus {
+        outline: none;
+        border-color: #8b633e;
+        box-shadow: 0 0 0 4px rgba(139, 99, 62, .12);
+        background: #fff;
+    }
+
+    .verify-button {
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #8b633e;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .verify-button:hover {
+        background: #735032;
+    }
+
+    .verify-button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .retry-button {
+        margin-top: 16px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #8b633e;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .retry-button:hover {
+        background: #f5ede2;
+    }
+
+    .verification-note {
+        margin: 24px 0 0;
+        color: #95897d;
+        font-size: 13px;
+    }
+
+    .verification-page [hidden] {
+        display: none !important;
+    }
+
+    @@media (max-width: 380px) {
+        .verification-card {
+            padding: 30px 18px;
+        }
+
+        .otp-boxes {
+            gap: 8px;
+        }
+
+        .otp-digit {
+            width: 44px;
+            height: 54px;
+        }
+    }
+</style>
+
+<div class="verification-page">
+    <main class="verification-card">
+        <div class="verification-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="m3 7 9 6 9-6" />
+            </svg>
+        </div>
+
+        <h1>Check your inbox</h1>
+
+        <p class="verification-description">
+            Enter your 5-digit verification code<br />
+            to complete your registration.
+        </p>
+
+        <p id="otp-status" class="otp-status"
+           role="status" aria-live="polite">
+            Preparing verification…
+        </p>
+
+        <form id="anti-forgery-form" hidden>
+            @Html.AntiForgeryToken()
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <p class="otp-status" data-state="error" role="alert">
+                @Model.ErrorMessage
+            </p>
+        }
+        <div id="otp-form" hidden>
+            <form id="verification-form"
+                  asp-action="VerifyCode" method="post">
+                @Html.AntiForgeryToken()
+
+                <input id="code" name="code" type="hidden" />
+
+                <span id="otp-label" class="otp-label">
+                    Verification code
+                </span>
+
+                <div class="otp-boxes" role="group"
+                     aria-labelledby="otp-label">
+                    @for (int i = 0; i < 5; i++)
+                    {
+                        <input class="otp-digit"
+                               type="text"
+                               inputmode="numeric"
+                               maxlength="1"
+                               pattern="[0-9]"
+                               autocomplete="@(i == 0 ? "one-time-code" : "off")"
+                               aria-label="Digit @(i + 1)"
+                               required />
+                    }
+                </div>
+
+                <button id="verify-button"
+                        class="verify-button"
+                        type="submit" disabled>
+                    Verify email
+                </button>
+            </form>
+        </div>
+
+        <button id="retry-button"
+                class="retry-button"
+                type="button" hidden>
+            Try sending again
+        </button>
+
+        <p class="verification-note">
+            Can’t find it? Check your spam or junk folder.
+        </p>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        const email = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(Model.Email));
+
+        const shouldSendCode =
+            @Model.ShouldSendCode.ToString().ToLowerInvariant();
+
+        const statusElement = document.getElementById("otp-status");
+        const otpForm = document.getElementById("otp-form");
+        const retryButton = document.getElementById("retry-button");
+        const verificationForm = document.getElementById("verification-form");
+        const verifyButton = document.getElementById("verify-button");
+        const codeInput = document.getElementById("code");
+        const digits = Array.from(document.querySelectorAll(".otp-digit"));
+
+        let sending = false;
+
+        function syncCode() {
+            codeInput.value = digits.map(input => input.value).join("");
+
+            verifyButton.disabled =
+                !digits.every(input => /^[0-9]$/.test(input.value));
+        }
+
+        function showOtpForm() {
+            otpForm.hidden = false;
+            digits[0].focus();
+        }
+
+        function fillDigits(value, startIndex = 0) {
+            const numbers = value.replace(/\D/g, "")
+                .slice(0, digits.length - startIndex);
+
+            if (!numbers.length) return;
+
+            for (let i = startIndex; i < digits.length; i++) {
+                digits[i].value = numbers[i - startIndex] ?? "";
+            }
+
+            syncCode();
+
+            const nextIndex = Math.min(
+                startIndex + numbers.length,
+                digits.length - 1
+            );
+
+            digits[nextIndex].focus();
+        }
+
+        digits.forEach((input, index) => {
+            input.addEventListener("focus", () => input.select());
+
+            input.addEventListener("input", () => {
+                const value = input.value.replace(/\D/g, "");
+
+                // Handles browsers that insert a complete autofill code.
+                if (value.length > 1) {
+                    fillDigits(value, index);
+                    return;
+                }
+
+                input.value = value;
+                syncCode();
+
+                if (value && index < digits.length - 1) {
+                    digits[index + 1].focus();
+                }
+            });
+
+            input.addEventListener("keydown", event => {
+                if (event.key === "Backspace" &&
+                    !input.value && index > 0) {
+                    event.preventDefault();
+                    digits[index - 1].value = "";
+                    digits[index - 1].focus();
+                    syncCode();
+                }
+
+                if (event.key === "ArrowLeft" && index > 0) {
+                    event.preventDefault();
+                    digits[index - 1].focus();
+                }
+
+                if (event.key === "ArrowRight" &&
+                    index < digits.length - 1) {
+                    event.preventDefault();
+                    digits[index + 1].focus();
+                }
+            });
+
+            input.addEventListener("paste", event => {
+                event.preventDefault();
+
+                const value = event.clipboardData.getData("text");
+
+                // A complete code fills all five boxes.
+                const numbers = value.replace(/\D/g, "");
+                fillDigits(numbers, numbers.length >= 5 ? 0 : index);
+            });
+        });
+
+        verificationForm.addEventListener("submit", event => {
+            syncCode();
+
+            if (!/^[0-9]{5}$/.test(codeInput.value)) {
+                event.preventDefault();
+
+                const emptyInput = digits.find(input => !input.value);
+                emptyInput?.focus();
+            }
+        });
+
+        async function sendOtp() {
+            if (sending) return;
+            sending = true;
+
+            statusElement.dataset.state = "sending";
+            statusElement.textContent = `Sending OTP to ${email}…`;
+            retryButton.hidden = true;
+
+            try {
+                const token = document.querySelector(
+                    '#anti-forgery-form input[name="__RequestVerificationToken"]'
+                ).value;
+
+                const response = await fetch(
+                    '@Url.Action("RequestValidation")',
+                    {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": token,
+                            "Accept": "application/json"
+                        }
+                    });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message ?? "Failed to send OTP."
+                    );
+                }
+
+                digits.forEach(input => input.value = "");
+                syncCode();
+
+                statusElement.dataset.state = "success";
+                statusElement.textContent = result.message;
+                showOtpForm();
+            }
+            catch (error) {
+                statusElement.dataset.state = "error";
+                statusElement.textContent =
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to send OTP.";
+
+                retryButton.hidden = false;
+            }
+            finally {
+                sending = false;
+            }
+        }
+
+        retryButton.addEventListener("click", sendOtp);
+
+        if (shouldSendCode) {
+            sendOtp();
+        }
+        else {
+            statusElement.dataset.state = "success";
+            statusElement.textContent = `OTP already sent to ${email}.`;
+            showOtpForm();
+        }
+    </script>
+}

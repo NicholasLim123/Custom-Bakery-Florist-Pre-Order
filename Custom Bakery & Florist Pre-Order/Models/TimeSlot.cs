@@ -6,8 +6,12 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
     {
         [Key]
         public int TimeSlotID { get; set; }
+
         [Required]
-        public string Name { get; set; }
+        [MinLength(3, ErrorMessage = "Minimal length of 3 characters.")]
+        public string Name { get => _name; set => _name = value?.Trim() ?? ""; }
+        private string _name = "";
+
         [Required]
         public TimeOnly StartTime { get; set; }
         [Required]

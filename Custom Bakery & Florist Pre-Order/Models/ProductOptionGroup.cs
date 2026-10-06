@@ -13,7 +13,11 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         public ProductCategory Category { get; set; }
 
         [Required]
-        public string GroupName { get; set; }
+        [MinLength(3, ErrorMessage = "Minimal length of 3 characters.")]
+
+        public string GroupName { get => _groupName; set => _groupName = value?.Trim() ?? ""; }
+        private string _groupName = "";
+
         [Required]
         public int MinSelections { get; set; }
         [Required]
