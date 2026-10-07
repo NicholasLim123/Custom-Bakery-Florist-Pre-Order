@@ -1,0 +1,30 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.Models.Product
+
+<h2>@Model.ProductName</h2>
+
+<p>
+    <strong>Category:</strong>
+    @Model.Category.CategoryName
+</p>
+
+<p>
+    <strong>Price:</strong>
+    RM @Model.Price
+</p>
+
+@if (!string.IsNullOrEmpty(Model.Thumbnail))
+{
+    <img src="@Model.Thumbnail"
+         alt="@Model.ProductName"
+         style="max-width: 300px;" />
+}
+
+<br />
+<br />
+
+<a class="btn btn-primary"
+   asp-controller="PreOrder"
+   asp-action="Create"
+   asp-route-productId="@Model.ProductID">
+    Choose This Product
+</a>
