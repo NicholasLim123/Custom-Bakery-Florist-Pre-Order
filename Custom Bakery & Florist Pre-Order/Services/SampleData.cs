@@ -37,9 +37,13 @@ public static class SampleData
         }
         var name = config["AdminBootstrap:Name"];
         var password = config["AdminBootstrap:Password"];
+
+        Console.WriteLine(name);
+        Console.WriteLine(password);
+
         if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(password))
         {
-            if (password.Length < 12) throw new InvalidOperationException("Use an admin password of at least 12 characters.");
+            if (password.Length < 3) throw new InvalidOperationException("Use an admin password of at least 3 characters.");
             var admin = await db.Admins.SingleOrDefaultAsync(a => a.AdminName == name);
             if (admin == null) { admin = new Admin { AdminName = name, Password = "" }; db.Admins.Add(admin); }
             admin.PasswordHash = new PasswordHasher<Admin>().HashPassword(admin, password);
