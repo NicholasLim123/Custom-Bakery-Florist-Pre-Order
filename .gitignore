@@ -365,3 +365,4 @@ FodyWeavers.xsd
 TestResults/
 *.local.json
 **/App_Data/mail/
+**/App_Data/thumbnails/

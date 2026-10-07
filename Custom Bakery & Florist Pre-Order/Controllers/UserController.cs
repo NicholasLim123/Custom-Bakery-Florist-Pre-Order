@@ -37,12 +37,14 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         AppDbContext db;
         IWebHostEnvironment iwebhost;
         IEmailService email_service;
+        ThumbnailService thumbnails;
 
-        public UserController(AppDbContext db, IWebHostEnvironment iwebhost, IEmailService email_service)
+        public UserController(AppDbContext db, IWebHostEnvironment iwebhost, IEmailService email_service, ThumbnailService thumbnails)
         {
             this.db = db;
             this.iwebhost = iwebhost;
             this.email_service = email_service;
+            this.thumbnails = thumbnails;
         }
 
         private async Task<bool> SignInAsync(Customer user, bool persistent = true)
@@ -530,12 +532,46 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        public async Task<IActionResult> Home(IFormFile file)
+        public async Task<IActionResult> Home()
         {
             // not implicitly checking if it is authorized here or not because the data annotation [Authorize] already does that
             var user_data = (await GetUserDataAsync()).UserData;
 
-            return View();
+            return user_data == null ? NotFound() : View(user_data);
+        }
+        [HttpPost, RequestSizeLimit(3 * 1024 * 1024)]
+        public async Task<IActionResult> UpdateThumbnail(IFormFile? thumbnail, bool removeThumbnail)
+        {
+            var customer = (await GetUserDataAsync()).UserData;
+            if (customer == null) return NotFound();
+            var previous = customer.Thumbnail;
+            string? uploaded = null;
+            try
+            {
+                if (!removeThumbnail)
+                {
+                    if (thumbnail == null) throw new InvalidOperationException("Choose a profile picture first.");
+                    uploaded = await thumbnails.SaveAsync(thumbnail, HttpContext.RequestAborted);
+                }
+                customer.Thumbnail = uploaded;
+                await db.SaveChangesAsync();
+            }
+            catch (InvalidOperationException error)
+            {
+                customer.Thumbnail = previous;
+                thumbnails.Delete(uploaded);
+                ModelState.AddModelError("", error.Message);
+                return View("Home", customer);
+            }
+            catch
+            {
+                customer.Thumbnail = previous;
+                thumbnails.Delete(uploaded);
+                throw;
+            }
+            thumbnails.Delete(previous);
+            TempData["Success"] = removeThumbnail ? "Profile picture removed." : "Profile picture updated.";
+            return RedirectToAction(nameof(Home));
         }
     }
 }

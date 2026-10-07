@@ -6,7 +6,7 @@
 <header class="site-header"><a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">✳</span><span>butter <i>&</i> bloom<small>CAKES & FLOWERS</small></span></a>
 <nav aria-label="Main navigation"><a asp-controller="Shop" asp-action="Index">The collection</a>
 @if(User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="Index">Shop dashboard</a><form asp-controller="Admin" asp-action="Logout" method="post"><button class="text-button">Log out</button></form> }
-else if(User.IsInRole("Customer")) { <a asp-controller="Shop" asp-action="Orders">My orders</a><form asp-controller="User" asp-action="Logout" method="post"><button class="text-button">Log out</button></form> }
+else if(User.IsInRole("Customer")) { <a asp-controller="User" asp-action="Home">My account</a><a asp-controller="Shop" asp-action="Orders">My orders</a><form asp-controller="User" asp-action="Logout" method="post"><button class="text-button">Log out</button></form> }
 else { <a asp-controller="User" asp-action="Login">Log in</a><a asp-controller="User" asp-action="Register">Join us</a> }
 <a class="basket-link" asp-controller="Shop" asp-action="Cart">Basket ↗</a></nav></header>
 <main class="site-main">

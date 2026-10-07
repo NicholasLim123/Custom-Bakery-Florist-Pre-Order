@@ -1,4 +1,28 @@
 @model Custom_Bakery___Florist_Pre_Order.Models.Product
 @using Custom_Bakery___Florist_Pre_Order.Models
+@inject Custom_Bakery___Florist_Pre_Order.Services.ThumbnailService Thumbnails
 @{ ViewData["Title"] = "Edit product"; }
-<a class="back-link" asp-action="ProductStuff">← Catalog</a><h1>@(Model.ProductID == 0 ? "Add a creation" : "Edit creation")</h1><form asp-action="EditProduct" method="post" class="form-card narrow-page"><input asp-for="ProductID" type="hidden"/><label asp-for="ProductName">Product name</label><input asp-for="ProductName" required minlength="3" maxlength="120"/><label asp-for="CategoryID">Category</label><select asp-for="CategoryID">@foreach(ProductCategory c in ViewBag.Categories) { <option value="@c.CategoryID">@c.CategoryName</option> }</select><label asp-for="Price">Base price (RM)</label><input asp-for="Price" type="number" min="0" max="100000" step="0.01" required/><label asp-for="Description">Description</label><textarea asp-for="Description" rows="3"></textarea><label class="check-label"><input asp-for="IsActive"/>Available in the collection</label><button class="btn btn-primary">Save product</button></form>
+<a class="back-link" asp-action="ProductStuff">← Catalog</a>
+<h1>@(Model.ProductID == 0 ? "Add a creation" : "Edit creation")</h1>
+<form asp-action="EditProduct" method="post" enctype="multipart/form-data" class="form-card narrow-page">
+    <input asp-for="ProductID" type="hidden"/>
+    <label asp-for="ProductName">Product name</label>
+    <input asp-for="ProductName" required minlength="3" maxlength="120"/>
+    <label asp-for="CategoryID">Category</label>
+    <select asp-for="CategoryID">
+        @foreach(ProductCategory category in ViewBag.Categories)
+        { <option value="@category.CategoryID">@category.CategoryName</option> }
+    </select>
+    <label asp-for="Price">Base price (RM)</label>
+    <input asp-for="Price" type="number" min="0" max="100000" step="0.01" required/>
+    <label asp-for="Description">Description</label>
+    <textarea asp-for="Description" rows="3"></textarea>
+    <label for="product-thumbnail">Product thumbnail</label>
+    <img class="thumbnail-preview" src="@Thumbnails.ProductUrl(Model)" data-fallback="@Thumbnails.ProductFallback(Model)" alt="Current product thumbnail" />
+    <input id="product-thumbnail" name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp" />
+    <p class="form-hint">PNG, JPEG, or WebP up to 2 MB. Leave blank to keep the current image.</p>
+    @if (!string.IsNullOrEmpty(Model.Thumbnail))
+    { <label class="check-label"><input type="checkbox" name="removeThumbnail" value="true" />Remove thumbnail and use the sample image</label> }
+    <label class="check-label"><input asp-for="IsActive"/>Available in the collection</label>
+    <button class="btn btn-primary">Save product</button>
+</form>

@@ -1,2 +1,30 @@
+@model Custom_Bakery___Florist_Pre_Order.Models.Customer
+@inject Custom_Bakery___Florist_Pre_Order.Services.ThumbnailService Thumbnails
 @{ ViewData["Title"] = "Welcome back"; }
-<span class="eyebrow">YOUR LITTLE CORNER</span><h1>Hello, @User.Identity?.Name.</h1><p class="muted">Ready to make someone’s day?</p><div class="dashboard-links"><a asp-controller="Shop" asp-action="Index"><h2>Explore the collection ↗</h2><p>Make a creation your own.</p></a><a asp-controller="Shop" asp-action="Orders"><h2>Your pre-orders ↗</h2><p>See your deliveries and order details.</p></a></div>
+<span class="eyebrow">YOUR LITTLE CORNER</span>
+<div class="profile-heading">
+    <img class="profile-avatar" src="@Thumbnails.ProfileUrl(Model)" data-fallback="/images/profile.svg" alt="Your profile picture" />
+    <div><h1>Hello, @Model.CustomerName.</h1><p class="muted">Ready to make someone’s day?</p></div>
+</div>
+<details class="admin-detail profile-editor" open="@(!ViewData.ModelState.IsValid)">
+    <summary>Edit profile picture</summary>
+    <form asp-action="UpdateThumbnail" method="post" enctype="multipart/form-data" class="form-card">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <label for="profile-thumbnail">Choose a profile picture</label>
+        <input id="profile-thumbnail" name="thumbnail" type="file" accept="image/png,image/jpeg,image/webp" />
+        <p class="form-hint">PNG, JPEG, or WebP. Maximum 2 MB.</p>
+        <button class="btn btn-primary" type="submit">Save profile picture</button>
+        @if (!string.IsNullOrEmpty(Model.Thumbnail))
+        {
+            <button class="btn btn-secondary" name="removeThumbnail" value="true" type="submit">Remove picture</button>
+        }
+    </form>
+</details>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">Your picture could not be saved. Open “Edit profile picture” for details.</div>
+}
+<div class="dashboard-links">
+    <a asp-controller="Shop" asp-action="Index"><h2>Explore the collection ↗</h2><p>Make a creation your own.</p></a>
+    <a asp-controller="Shop" asp-action="Orders"><h2>Your pre-orders ↗</h2><p>See your deliveries and order details.</p></a>
+</div>

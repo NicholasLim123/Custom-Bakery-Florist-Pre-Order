@@ -1,3 +1,4 @@
+@inject Custom_Bakery___Florist_Pre_Order.Services.ThumbnailService Thumbnails
 @model List<Custom_Bakery___Florist_Pre_Order.Models.Product>
 @using Custom_Bakery___Florist_Pre_Order.Models
 @{ ViewData["Title"] = "The collection"; }
@@ -7,7 +8,7 @@
 </div><div class="search-box"><input name="search" value="@ViewBag.Search" placeholder="Find something lovely…" aria-label="Search products" /><button type="submit">Search</button></div></form>
 <div class="product-grid">
 @foreach (var product in Model) {
-<article class="product-card"><a asp-action="Customize" asp-route-id="@product.ProductID" class="product-art @(product.Category.CategoryName.Contains("Cake") ? "cake" : "flower")"><img src="~/images/@(product.Category.CategoryName.Contains("Cake") ? "cake.svg" : "bouquet.svg")" alt="@product.ProductName" /><span class="art-label">MADE TO ORDER</span></a><div class="product-copy"><span class="eyebrow">@product.Category.CategoryName</span><h2><a asp-action="Customize" asp-route-id="@product.ProductID">@product.ProductName</a></h2><p>@product.Description</p><div class="product-bottom"><span>From <strong>RM @product.Price.ToString("N2")</strong></span><a asp-action="Customize" asp-route-id="@product.ProductID">Make it yours ↗</a></div></div></article>
+<article class="product-card"><a asp-action="Customize" asp-route-id="@product.ProductID" class="product-art @(product.Category.CategoryName.Contains("Cake") ? "cake" : "flower")"><img src="@Thumbnails.ProductUrl(product)" data-fallback="@Thumbnails.ProductFallback(product)" alt="@product.ProductName" /><span class="art-label">MADE TO ORDER</span></a><div class="product-copy"><span class="eyebrow">@product.Category.CategoryName</span><h2><a asp-action="Customize" asp-route-id="@product.ProductID">@product.ProductName</a></h2><p>@product.Description</p><div class="product-bottom"><span>From <strong>RM @product.Price.ToString("N2")</strong></span><a asp-action="Customize" asp-route-id="@product.ProductID">Make it yours ↗</a></div></div></article>
 }
 </div>
 @if (Model.Count == 0) { <div class="empty-state"><h2>No creations found</h2><p>Try another search or explore the full collection.</p><a class="btn btn-primary" asp-action="Index">View all creations</a></div> }

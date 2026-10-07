@@ -1,3 +1,4 @@
+@inject Custom_Bakery___Florist_Pre_Order.Services.ThumbnailService Thumbnails
 @model Custom_Bakery___Florist_Pre_Order.ViewModels.CartModel
 @{ ViewData["Title"] = "Your basket"; }
 <span class="eyebrow">A FEW LOVELY THINGS</span><h1>Your basket</h1>
@@ -6,6 +7,6 @@
 else {
 <div class="basket-grid"><div>
 @for (var i = 0; i < Model.Lines.Count; i++) { var line = Model.Lines[i];
-<article class="basket-line"><img src="~/images/@(line.Product.Category.CategoryName.Contains("Cake") ? "cake.svg" : "bouquet.svg")" alt="" /><div><h2>@line.Product.ProductName</h2><p>@string.Join(" · ", line.Options.Select(o => o.OptionName))</p><p>Quantity @line.Selection.Quantity · RM @line.UnitPrice.ToString("N2") each</p><form asp-action="Remove" method="post"><input name="index" type="hidden" value="@i" /><button class="text-button">Remove</button></form></div><strong>RM @line.Total.ToString("N2")</strong></article>
+<article class="basket-line"><img src="@Thumbnails.ProductUrl(line.Product)" data-fallback="@Thumbnails.ProductFallback(line.Product)" alt="" /><div><h2>@line.Product.ProductName</h2><p>@string.Join(" · ", line.Options.Select(o => o.OptionName))</p><p>Quantity @line.Selection.Quantity · RM @line.UnitPrice.ToString("N2") each</p><form asp-action="Remove" method="post"><input name="index" type="hidden" value="@i" /><button class="text-button">Remove</button></form></div><strong>RM @line.Total.ToString("N2")</strong></article>
 }</div><aside class="summary-card"><span class="eyebrow">ORDER SUMMARY</span><h2>A thoughtful delivery</h2><div class="total-row"><span>Total</span><strong>RM @Model.Total.ToString("N2")</strong></div><p>Choose your delivery date and available time slot at checkout.</p><a class="btn btn-primary wide" asp-action="Checkout">Continue to checkout ↗</a><a class="subtle-link" asp-action="Index">Keep exploring</a></aside></div>
 }

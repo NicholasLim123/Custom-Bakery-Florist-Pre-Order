@@ -16,6 +16,7 @@ if (builder.Environment.IsDevelopment())
 // Add services to the container.
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<ThumbnailService>();
 builder.Services.AddSingleton<ShopClock>();
 builder.Services.AddScoped<AccountCookieEvents>();
 builder.Services.AddRateLimiter(options =>

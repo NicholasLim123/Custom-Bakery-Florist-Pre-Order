@@ -1,3 +1,13 @@
+document.querySelectorAll('img[data-fallback]').forEach(image => {
+    const fallback = () => {
+        if (!image.dataset.fallback) return;
+        const source = image.dataset.fallback;
+        delete image.dataset.fallback;
+        image.src = source;
+    };
+    image.addEventListener('error', fallback, { once: true });
+    if (image.complete && image.naturalWidth === 0) fallback();
+});
 document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
     if (!confirm(form.dataset.confirm)) event.preventDefault();
 }));

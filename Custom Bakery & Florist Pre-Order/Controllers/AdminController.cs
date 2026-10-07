@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 namespace Custom_Bakery___Florist_Pre_Order.Controllers;
 [Authorize(Roles = "Admin")]
-public class AdminController(AppDbContext db, OrderService orders, ShopClock clock) : Controller
+public class AdminController(AppDbContext db, OrderService orders, ShopClock clock, ThumbnailService thumbnails) : Controller
 {
     [AllowAnonymous, HttpGet] public IActionResult Login() => View();
     [AllowAnonymous, HttpPost]
@@ -66,19 +66,35 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
     public async Task<IActionResult> EditProduct(int? id)
     {
         ViewBag.Categories = await db.ProductCategories.ToListAsync();
-        var product = id.HasValue ? await db.Products.FindAsync(id) : new Product();
+        var product = id.HasValue ? await db.Products.Include(p => p.Category).SingleOrDefaultAsync(p => p.ProductID == id) : new Product();
         return product == null ? NotFound() : View(product);
     }
-    [HttpPost] public async Task<IActionResult> EditProduct(int productID, int categoryID, string productName, decimal price, string? description, bool isActive)
+    [HttpPost, RequestSizeLimit(3 * 1024 * 1024)]
+    public async Task<IActionResult> EditProduct(int productID, int categoryID, string productName, decimal price, string? description, bool isActive, IFormFile? thumbnail, bool removeThumbnail)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(productName) || productName.Trim().Length < 3 || productName.Length > 120 || price < 0 || price > 100000 || !await db.ProductCategories.AnyAsync(c => c.CategoryID == categoryID))
         { TempData["Error"] = "Use a valid name, category, and nonnegative price."; return RedirectToAction(nameof(EditProduct), new { id = productID == 0 ? (int?)null : productID }); }
         var product = productID == 0 ? new Product() : await db.Products.FindAsync(productID);
         if (product == null) return NotFound();
+        var previousThumbnail = product.Thumbnail;
+        string? uploaded = null;
+        try
+        {
+            if (thumbnail != null && !removeThumbnail) uploaded = await thumbnails.SaveAsync(thumbnail, HttpContext.RequestAborted);
+        }
+        catch (InvalidOperationException error)
+        {
+            TempData["Error"] = error.Message;
+            return RedirectToAction(nameof(EditProduct), new { id = productID == 0 ? (int?)null : productID });
+        }
         product.CategoryID = categoryID; product.ProductName = productName; product.Price = price;
         product.Description = description?.Trim() ?? ""; product.IsActive = isActive;
+        product.Thumbnail = removeThumbnail ? null : uploaded ?? previousThumbnail;
         if (productID == 0) db.Products.Add(product);
-        await db.SaveChangesAsync(); TempData["Success"] = "Product saved."; return RedirectToAction(nameof(ProductStuff));
+        try { await db.SaveChangesAsync(); }
+        catch { thumbnails.Delete(uploaded); throw; }
+        if (removeThumbnail || uploaded != null) thumbnails.Delete(previousThumbnail);
+        TempData["Success"] = "Product saved."; return RedirectToAction(nameof(ProductStuff));
     }
     [HttpPost] public async Task<IActionResult> SaveCategory(int categoryID, string categoryName)
     {

@@ -1005,3 +1005,4 @@ input:focus,textarea:focus,select:focus{
         margin-top:15px
     }
 }
+.profile-heading { display: flex; align-items: center; gap: 24px; margin: 20px 0; }.profile-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--line); }.profile-heading h1 { margin: 0 0 12px; }.profile-heading p { margin: 0; }.profile-editor { max-width: 650px; }.thumbnail-preview { display: block; width: 180px; height: 180px; object-fit: cover; border-radius: 8px; margin: 12px 0; background: var(--line); }@media(max-width:560px) { .profile-heading { gap: 16px; }.profile-avatar { width: 72px; height: 72px; }.profile-heading h1 { font-size: 30px; } }

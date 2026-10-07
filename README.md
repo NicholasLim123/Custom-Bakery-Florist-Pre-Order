@@ -37,6 +37,16 @@ In Development, an optional ignored `appsettings.Development.local.json` overrid
 
 For this workspace, a separate demo database `ButterBloom_Codex_20261007` was created on `.\\SQLEXPRESS04`. Its local configuration has a generated password for `shopmanager`; it is excluded from Git. A demo customer is `previewcustomer` / `Demo-Customer-2026!`. All of this is sample data.
 
+## Thumbnails
+
+Customers can upload or remove their profile picture through **My account → Edit profile picture**. Shop managers can upload, replace, or remove a product thumbnail through **Catalog & options → Edit**.
+
+Uploads accept PNG, JPEG, and WebP files up to 2 MB. Generated filenames are stored in the existing Thumbnail fields, so no additional database migration is needed. Files live in `App_Data/thumbnails`, are excluded from Git, and are served through a restricted image endpoint. Keep that folder with the app when deploying or moving uploaded images.
+
+Collection cards, customization, and basket items display product thumbnails. Missing or unrenderable images fall back to the sample cake or bouquet image; customer profiles use the sample avatar. Saving a product without a new file keeps its current thumbnail.
+
+Run storage checks with `dotnet run --project tests/WorkflowChecks -- --thumbnails`. The isolated upload integration checks use `--thumbnail-http <local-config-path>`, a database named `ButterBloom_Codex_Thumbnail_Test…`, and a test server at port 5190.
+
 ## Email
 
 Set `Email:Host`, `Email:Port`, `Email:FromAddress`, `Email:FromName`, and `SMTP_USERNAME` / `SMTP_PASSWORD` (or user secrets `Email:Username` / `Email:Password`) for SMTP with STARTTLS.

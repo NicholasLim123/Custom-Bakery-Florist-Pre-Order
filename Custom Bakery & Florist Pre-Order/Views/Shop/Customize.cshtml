@@ -1,7 +1,8 @@
+@inject Custom_Bakery___Florist_Pre_Order.Services.ThumbnailService Thumbnails
 @model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomizeModel
 @{ ViewData["Title"] = Model.Product.ProductName; }
 <a class="back-link" asp-action="Index">← Back to the collection</a>
-<div class="customize-grid"><div class="product-art large-art"><img src="~/images/@(Model.Product.Category.CategoryName.Contains("Cake") ? "cake.svg" : "bouquet.svg")" alt="@Model.Product.ProductName" /></div>
+<div class="customize-grid"><div class="product-art large-art"><img src="@Thumbnails.ProductUrl(Model.Product)" data-fallback="@Thumbnails.ProductFallback(Model.Product)" alt="@Model.Product.ProductName" /></div>
 <div><span class="eyebrow">@Model.Product.Category.CategoryName · MADE TO ORDER</span><h1>@Model.Product.ProductName</h1><p class="muted">@Model.Product.Description</p>
 <form asp-action="Add" method="post" id="customize-form" data-base="@Model.Product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
 <input type="hidden" name="ProductID" value="@Model.Product.ProductID" />
