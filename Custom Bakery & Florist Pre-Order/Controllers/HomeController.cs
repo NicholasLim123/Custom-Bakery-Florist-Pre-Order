@@ -13,7 +13,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             this.db = db;
         }
 
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             
             return View();
@@ -21,6 +21,11 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
         public IActionResult Privacy()
         {
+            return View();
+        }
+        public IActionResult Denied()
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
             return View();
         }
 

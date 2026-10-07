@@ -1,4 +1,4 @@
-﻿using Custom_Bakery___Florist_Pre_Order.Modules;
+using Custom_Bakery___Florist_Pre_Order.Modules;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
@@ -19,5 +19,6 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         [Required]
         [RegularExpression(RegexPatterns.Password, ErrorMessage = RegexErrorMessages.Password)]
         public string Password { get; set; }
+        public string? PasswordHash { get; set; }
     }
 }

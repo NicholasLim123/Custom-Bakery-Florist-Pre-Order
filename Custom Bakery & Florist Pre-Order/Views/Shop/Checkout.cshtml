@@ -1,0 +1,17 @@
+@model Custom_Bakery___Florist_Pre_Order.ViewModels.CheckoutPage
+@inject Custom_Bakery___Florist_Pre_Order.Services.ShopClock Clock
+@{ ViewData["Title"] = "Checkout"; }
+<span class="eyebrow">THE FINISHING TOUCHES</span><h1>Plan your delivery</h1><p class="muted">All dates and times are in Malaysia time. Reserve a little joy, at least 2 days ahead.</p>
+<form asp-action="Checkout" method="post" class="basket-grid">
+<div class="form-card"><div asp-validation-summary="All" class="text-danger"></div>
+<input name="SubmissionID" type="hidden" value="@Model.Form.SubmissionID" />
+<label for="delivery-date">Delivery date</label><input id="delivery-date" name="DeliveryDate" type="date" value="@Model.Form.DeliveryDate.ToString("yyyy-MM-dd")" min="@Clock.Today.AddDays(2).ToString("yyyy-MM-dd")" required />
+<label for="delivery-slot">Time slot</label><select id="delivery-slot" name="TimeSlotID" required><option value="">Choose a time slot</option>
+@foreach (var slot in Model.Slots) { <option value="@slot.TimeSlotID" selected="@(slot.TimeSlotID == Model.Form.TimeSlotID)" disabled="@(slot.OrdersTaken >= slot.Capacity)">@slot.Name · @slot.StartTime.ToString("HH:mm")–@slot.EndTime.ToString("HH:mm") · @(Math.Max(0, slot.Capacity - slot.OrdersTaken)) places left</option> }
+</select><p id="slot-help" class="form-hint" aria-live="polite">Availability is checked again when you place your order.</p>
+<label for="address">Delivery address</label><textarea id="address" name="DeliveryAddress" maxlength="300" required rows="3">@Model.Form.DeliveryAddress</textarea>
+<label for="phone">Contact number</label><input id="phone" type="tel" name="Phone" value="@Model.Form.Phone" maxlength="30" required />
+<label for="notes">A note for us <span class="muted">(optional)</span></label><textarea id="notes" name="Notes" maxlength="500" rows="3">@Model.Form.Notes</textarea></div>
+<aside class="summary-card"><span class="eyebrow">YOUR CREATIONS</span>
+@foreach(var line in Model.Cart.Lines) { <div class="checkout-line"><strong>@line.Product.ProductName × @line.Selection.Quantity</strong><small>@string.Join(", ", line.Options.Select(o => o.OptionName))</small><span>RM @line.Total.ToString("N2")</span></div> }
+<div class="total-row"><span>Total</span><strong>RM @Model.Cart.Total.ToString("N2")</strong></div><p class="form-hint">Orders cannot be cancelled within 48 hours of delivery.</p><button class="btn btn-primary wide" type="submit">Place pre-order ↗</button></aside></form>

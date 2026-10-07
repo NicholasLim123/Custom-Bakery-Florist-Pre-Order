@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Custom_Bakery___Florist_Pre_Order.Models
 {
@@ -17,7 +17,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         [Required]
         public TimeOnly EndTime { get; set; }
         [Required]
-        [Range(1, 10)]
+        [Range(0, 1000)]
         public int DefaultCapacity { get; set; }
         public bool IsActive { get; set; } = false;
 

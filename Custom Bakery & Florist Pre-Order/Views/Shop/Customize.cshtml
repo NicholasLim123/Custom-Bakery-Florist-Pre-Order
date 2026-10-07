@@ -1,0 +1,15 @@
+@model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomizeModel
+@{ ViewData["Title"] = Model.Product.ProductName; }
+<a class="back-link" asp-action="Index">← Back to the collection</a>
+<div class="customize-grid"><div class="product-art large-art"><img src="~/images/@(Model.Product.Category.CategoryName.Contains("Cake") ? "cake.svg" : "bouquet.svg")" alt="@Model.Product.ProductName" /></div>
+<div><span class="eyebrow">@Model.Product.Category.CategoryName · MADE TO ORDER</span><h1>@Model.Product.ProductName</h1><p class="muted">@Model.Product.Description</p>
+<form asp-action="Add" method="post" id="customize-form" data-base="@Model.Product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+<input type="hidden" name="ProductID" value="@Model.Product.ProductID" />
+@foreach (var group in Model.Groups) {
+<fieldset class="option-group" data-min="@group.MinSelections" data-max="@group.MaxSelections"><legend>@group.GroupName <small>@(group.MaxSelections == 1 ? "Choose one" : $"Choose up to {group.MaxSelections}")</small></legend>
+@foreach (var option in group.ProductOptions) {
+<label class="option-choice"><input type="@(group.MaxSelections == 1 ? "radio" : "checkbox")" name="@(group.MaxSelections == 1 ? $"group-{group.OptionGroupID}" : "OptionIDs")" value="@option.OptionID" data-price="@option.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" required="@(group.MinSelections == 1 && group.MaxSelections == 1)" /><span>@option.OptionName</span><span class="option-price">@(option.Price == 0 ? "Included" : $"+ RM {option.Price:N2}")</span></label>
+}</fieldset>
+}
+<div class="purchase-row"><label for="quantity">Quantity <input id="quantity" name="Quantity" type="number" min="1" max="99" value="1" /></label><span class="live-price" id="live-price" aria-live="polite">RM @Model.Product.Price.ToString("N2")</span></div>
+<p class="form-hint">Your final price is checked at checkout. Delivery requires at least 2 days’ notice.</p><button class="btn btn-primary wide" type="submit">Add to basket ↗</button></form></div></div>

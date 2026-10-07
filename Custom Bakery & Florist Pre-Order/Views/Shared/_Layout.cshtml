@@ -1,50 +1,17 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Custom_Bakery___Florist_Pre_Order</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Custom_Bakery___Florist_Pre_Order.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Custom_Bakery___Florist_Pre_Order</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Login">Admin Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Custom_Bakery___Florist_Pre_Order - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>@ViewData["Title"] · Butter & Bloom</title>
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/></head>
+<body><div class="announcement">Thoughtfully made. Beautifully delivered. <span>Pre-order at least 2 days ahead.</span></div>
+<header class="site-header"><a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">✳</span><span>butter <i>&</i> bloom<small>CAKES & FLOWERS</small></span></a>
+<nav aria-label="Main navigation"><a asp-controller="Shop" asp-action="Index">The collection</a>
+@if(User.IsInRole("Admin")) { <a asp-controller="Admin" asp-action="Index">Shop dashboard</a><form asp-controller="Admin" asp-action="Logout" method="post"><button class="text-button">Log out</button></form> }
+else if(User.IsInRole("Customer")) { <a asp-controller="Shop" asp-action="Orders">My orders</a><form asp-controller="User" asp-action="Logout" method="post"><button class="text-button">Log out</button></form> }
+else { <a asp-controller="User" asp-action="Login">Log in</a><a asp-controller="User" asp-action="Register">Join us</a> }
+<a class="basket-link" asp-controller="Shop" asp-action="Cart">Basket ↗</a></nav></header>
+<main class="site-main">
+@if(TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+@if(TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+@RenderBody()</main>
+<footer class="site-footer"><div><a class="brand" asp-controller="Home" asp-action="Index">butter <i>&</i> bloom</a><p>A little joy for every occasion.</p></div><div><a asp-controller="Shop" asp-action="Index">Collection</a><a asp-controller="Home" asp-action="Privacy">Privacy</a><a asp-controller="Admin" asp-action="Login">Shop manager</a><small>© @DateTime.Now.Year Butter & Bloom · Sample storefront</small></div></footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required: false)</body></html>

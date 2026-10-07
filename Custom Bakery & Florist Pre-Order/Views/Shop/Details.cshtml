@@ -1,0 +1,10 @@
+@model Custom_Bakery___Florist_Pre_Order.Models.PreOrder
+@{ ViewData["Title"] = $"Order #{Model.PreOrderID}"; }
+<a class="back-link" asp-action="Orders">← Your pre-orders</a><span class="eyebrow">MADE FOR YOUR MOMENT</span><h1>Order #@Model.PreOrderID</h1>
+<div class="basket-grid"><div class="form-card"><span class="status-pill">@Model.Status</span><h2>@Model.DeliveryDate.ToString("dddd, dd MMMM yyyy")</h2><p>@Model.TimeSlot.Name · @Model.TimeSlot.StartTime.ToString("HH:mm")–@Model.TimeSlot.EndTime.ToString("HH:mm") (Malaysia time)</p><hr/><h3>Delivering to</h3><p class="preserve-lines">@Model.DeliveryAddress</p><p>@Model.Phone</p>
+@if (!string.IsNullOrWhiteSpace(Model.Notes)) { <h3>Your note</h3><p>@Model.Notes</p> }
+@if (ViewBag.CanCancel == true) { <form asp-action="Cancel" method="post" data-confirm="Cancel this pre-order?"><input name="id" type="hidden" value="@Model.PreOrderID"/><button class="btn btn-outline-danger">Cancel pre-order</button></form> }
+else { <p class="form-hint">Cancellation is available for pending orders more than 48 hours before delivery.</p> }
+</div><aside class="summary-card"><h2>Your creations</h2>
+@foreach(var item in Model.Products) { <div class="checkout-line"><strong>@item.ProductName × @item.Quantity</strong><small>@string.Join(", ", item.Options.Select(o => o.OptionName))</small><span>RM @((((item.BasePrice ?? 0) + item.Options.Sum(o => o.BasePrice ?? 0)) * item.Quantity).ToString("N2"))</span></div> }
+<div class="total-row"><span>Total</span><strong>RM @Model.Products.Sum(i => ((i.BasePrice ?? 0) + i.Options.Sum(o => o.BasePrice ?? 0)) * i.Quantity).ToString("N2")</strong></div></aside></div>

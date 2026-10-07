@@ -1,4 +1,4 @@
-﻿using Custom_Bakery___Florist_Pre_Order.Models;
+using Custom_Bakery___Florist_Pre_Order.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Custom_Bakery___Florist_Pre_Order.Data
@@ -16,6 +16,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Data
         public DbSet<ProductOptionGroup> ProductOptionGroups { get; set; }
         public DbSet<SlotCapacityOverride> SlotCapacityOverrides { get; set; }
         public DbSet<TimeSlot> TimeSlots { get; set; }
+        public DbSet<EmailLog> EmailLogs { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
@@ -39,6 +40,9 @@ namespace Custom_Bakery___Florist_Pre_Order.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<PreOrder>().HasIndex(x => x.SubmissionID).IsUnique();
+            modelBuilder.Entity<PreOrder>().Property(x => x.SubmissionID).HasDefaultValueSql("NEWID()");
+            modelBuilder.Entity<PreOrder>().HasIndex(x => new { x.DeliveryDate, x.TimeSlotID, x.Status });
 
             // =========================================================
             // ENUM CONVERSIONS

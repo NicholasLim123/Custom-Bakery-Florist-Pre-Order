@@ -1,4 +1,4 @@
-﻿using Custom_Bakery___Florist_Pre_Order.Enums;
+using Custom_Bakery___Florist_Pre_Order.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -23,6 +23,13 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         [Required]
         public DateTime OrderDate { get; set; }
         public DateTime? CancelledAt { get; set; }
+        [Required, MaxLength(300)]
+        public string DeliveryAddress { get; set; } = "";
+        [Required, MaxLength(30)]
+        public string Phone { get; set; } = "";
+        [MaxLength(500)]
+        public string? Notes { get; set; }
+        public Guid SubmissionID { get; set; }
 
         public ICollection<PreOrderItem> Products { get; set; } = new List<PreOrderItem>();
     }

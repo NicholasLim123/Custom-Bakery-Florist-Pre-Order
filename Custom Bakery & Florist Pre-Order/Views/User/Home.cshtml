@@ -1,8 +1,2 @@
-﻿@if (TempData["Error"] is string err)
-{
-    <div class="alert alert-danger text-danger">
-        @err
-    </div>
-}
-
-<a class="btn btn-primary" asp-action="Logout">Log out</a>
+@{ ViewData["Title"] = "Welcome back"; }
+<span class="eyebrow">YOUR LITTLE CORNER</span><h1>Hello, @User.Identity?.Name.</h1><p class="muted">Ready to make someone’s day?</p><div class="dashboard-links"><a asp-controller="Shop" asp-action="Index"><h2>Explore the collection ↗</h2><p>Make a creation your own.</p></a><a asp-controller="Shop" asp-action="Orders"><h2>Your pre-orders ↗</h2><p>See your deliveries and order details.</p></a></div>

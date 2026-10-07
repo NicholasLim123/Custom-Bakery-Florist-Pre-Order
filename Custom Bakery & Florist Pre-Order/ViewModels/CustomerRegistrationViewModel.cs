@@ -1,4 +1,4 @@
-﻿using Custom_Bakery___Florist_Pre_Order.Modules;
+using Custom_Bakery___Florist_Pre_Order.Modules;
 using System.ComponentModel.DataAnnotations;
 
 namespace Custom_Bakery___Florist_Pre_Order.ViewModels
@@ -19,5 +19,7 @@ namespace Custom_Bakery___Florist_Pre_Order.ViewModels
         [Required]
         [RegularExpression(RegexPatterns.Password, ErrorMessage = RegexErrorMessages.Password)]
         public string Password { get; set; }
+        [Required, Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = "";
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.CompilerServices;
@@ -21,5 +21,6 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         // snapshot
         [Precision(18, 2)]
         public decimal? BasePrice { get; set; }
+        public string OptionName { get; set; } = "";
     }
 }

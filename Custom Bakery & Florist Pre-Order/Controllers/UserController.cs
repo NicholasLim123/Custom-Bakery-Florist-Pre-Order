@@ -1,4 +1,4 @@
-﻿using Custom_Bakery___Florist_Pre_Order.Data;
+using Custom_Bakery___Florist_Pre_Order.Data;
 using Custom_Bakery___Florist_Pre_Order.Models;
 using Custom_Bakery___Florist_Pre_Order.Modules;
 using Custom_Bakery___Florist_Pre_Order.Services;
@@ -29,7 +29,8 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
     }
 
     // note: [AllowAnonymous] allows non-authorized requests, so user can enter the page without being authorized which is checked via [Authorize]
-    [Authorize]
+    [Authorize(Roles = "Customer")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("authentication")]
     //[ValidateAntiForgeryToken] // protects your POST action from CSRF attacks (usually automatically generated from HttpPost, annotating it here as an example)
     public class UserController : Controller
     {
@@ -44,7 +45,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             this.email_service = email_service;
         }
 
-        private async Task<bool> SignInAsync(Customer user)
+        private async Task<bool> SignInAsync(Customer user, bool persistent = true)
         {
             // already authorized, sign out first
             if (IsUserAuthenticated().Status == AuthenticationStatus.Authenticated) return false;
@@ -53,6 +54,8 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             {
                 var claims = new List<Claim>
                 {
+                    new Claim(ClaimTypes.Role, "Customer"),
+                    new Claim(ClaimTypes.Name, user.CustomerName),
                     new Claim(
                         ClaimTypes.NameIdentifier,
                         user.CustomerID.ToString()
@@ -71,7 +74,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     principal,
                     new AuthenticationProperties
                     {
-                        IsPersistent = true,
+                        IsPersistent = persistent,
                         ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
                     }
                 );
@@ -141,7 +144,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             // makes sure use is not already logged in
             if (IsUserAuthenticated().Status == AuthenticationStatus.Authenticated)
             {
-                TempData["Error"] = "Log out first my drilla.";
+                TempData["Error"] = "Please log out before creating another account.";
                 return RedirectToAction(nameof(Home));
             }
 
@@ -157,7 +160,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
         {
             if (IsUserAuthenticated().Status == AuthenticationStatus.Authenticated)
             {
-                TempData["Error"] = "Log out first my drilla.";
+                TempData["Error"] = "Please log out before creating another account.";
                 return RedirectToAction(nameof(Home));
             }
 
@@ -307,7 +310,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     expiry = pendingRegistration.VerificationCodeExpiry
                 });
             }
-            catch (Exception err)
+            catch (Exception)
             {
                 // Permit another attempt because this email was not sent.
                 pendingRegistration.VerificationCode = null;
@@ -318,7 +321,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
                 return StatusCode(StatusCodes.Status500InternalServerError, new
                 {
-                    message = $"Failed to send the OTP. Please try again. {err}"
+                    message = "Failed to send the verification email. Please try again."
                 });
             }
         }
@@ -346,6 +349,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             if (pendingRegistration.IncorrectCodeAttempts >= 5)
             {
+                ClearPendingRegistration();
                 Console.WriteLine("Too many incorrect attempts. Please restart registration.");
                 TempData["Error"] = "Too many incorrect attempts. Please restart registration.";
                 return RedirectToAction(nameof(Register));
@@ -367,6 +371,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             if (code != pendingRegistration.VerificationCode)
             {
                 pendingRegistration.IncorrectCodeAttempts++;
+                if (pendingRegistration.IncorrectCodeAttempts >= 5) pendingRegistration.VerificationCode = null;
                 CachePendingRegistration(pendingRegistration);
 
                 int remaining = 5 - pendingRegistration.IncorrectCodeAttempts;
@@ -459,6 +464,11 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                 user_data.SuspensionPeriod = null;
                 user_data.LoginAttempts = 0;
             }
+            else if (user_data.Status == Enums.UserStatus.Suspended)
+            {
+                TempData["Error"] = "Your account is suspended. Please contact the shop manager.";
+                return View();
+            }
 
             user_data.Status = Enums.UserStatus.Active;
 
@@ -477,10 +487,12 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     user_data.LoginAttempts = 0;
 
                     TempData["Error"] = "Too many attempts, your account has been suspended.";
+                    await db.SaveChangesAsync();
                     return View();
                 }
 
                 user_data.LoginAttempts++;
+                await db.SaveChangesAsync();
                 return View();
             }
 
@@ -499,7 +511,9 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             Console.WriteLine($"log: {keepLogged}");
 
             // sign in
-            bool signin_success = await SignInAsync(user_data);
+            user_data.LoginAttempts = 0;
+            await db.SaveChangesAsync();
+            bool signin_success = await SignInAsync(user_data, keepLogged);
             if (!signin_success)
             {
                 TempData["Error"] = "Something went wronbg. Please try again.";
@@ -509,6 +523,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             return RedirectToAction(nameof(Home));
         }
 
+        [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await SignOutAsync();

@@ -1,25 +1,4 @@
-﻿@model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomerLoginViewModel
-
-@if (TempData["Error"] is string err)
-{
-    <div class="alert alert-danger text-danger">
-        @err
-    </div>
-}
-
-<form asp-action="Login" method="post">
-    <label class="form-label">Username or Email</label>
-    <input class="form-control" asp-for="User" type="text" />
-    <span class="text-danger" asp-validation-for="User"></span>
-    <br />
-
-    <label class="form-label">Password</label>
-    <input id="pass-input" class="form-control" asp-for="Password" type="password" />
-    <span class="text-danger" asp-validation-for="Password"></span>
-    <br />
-
-    <input type="checkbox" name="keepLogged" hidden/>
-    <br />
-
-    <input class="btn btn-primary" type="submit" value="Log in" style="margin-top: 10px" />
-</form>
+@model Custom_Bakery___Florist_Pre_Order.ViewModels.CustomerLoginViewModel
+@{ ViewData["Title"] = "Log in"; }
+<div class="auth-card"><span class="eyebrow">YOUR NEXT LOVELY MOMENT</span><h1>Welcome back.</h1><p class="muted">Log in to plan a thoughtful delivery.</p><form asp-action="Login" method="post"><div asp-validation-summary="All" class="text-danger"></div><label asp-for="User">Username or email</label><input asp-for="User" autocomplete="username" required/><label asp-for="Password">Password</label><input asp-for="Password" type="password" autocomplete="current-password" required/><label class="check-label"><input type="checkbox" name="keepLogged" value="true"/>Keep me logged in</label><button class="btn btn-primary wide">Log in ↗</button><a class="subtle-link" asp-action="Register">New here? Create an account</a></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial"/> }

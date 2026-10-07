@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Custom_Bakery___Florist_Pre_Order.Models
@@ -15,7 +15,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         [Required]
         public DateOnly Date { get; set; }
         [Required]
-        [Range(1, 10)]
+        [Range(0, 1000)]
         public int Capacity { get; set; }
     }
 }

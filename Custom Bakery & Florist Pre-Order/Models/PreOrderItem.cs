@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -20,6 +20,9 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
         // snapshot
         [Precision(18, 2)]
         public decimal? BasePrice { get; set; }
+        [Range(1, 99)]
+        public int Quantity { get; set; } = 1;
+        public string ProductName { get; set; } = "";
 
         public ICollection<PreOrderItemOption> Options { get; set; } = new List<PreOrderItemOption>();
     }

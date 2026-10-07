@@ -1,7 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">hola hijo de puta</h1>
-</div>
+@{ ViewData["Title"] = "A little joy, made just for you"; }
+<section class="hero"><div class="hero-copy"><span class="eyebrow"><span class="tiny-flower">✳</span> FOR LIFE'S LITTLE & BIG MOMENTS</span><h1>A little joy,<br>made just<br><em>for you.</em></h1><p>Dreamy cakes. Thoughtful blooms.<br>Personalise a creation, choose your day,<br>and let us make it special.</p><a class="btn btn-primary" asp-controller="Shop" asp-action="Index">Find your lovely thing ↗</a><div class="hero-note"><span>✧</span> Made to order, with a personal touch</div></div>
+<div class="hero-art"><div class="hero-circle"></div><img class="hero-cake" src="~/images/cake.svg" alt="Illustrated pink celebration cake"/><img class="hero-bouquet" src="~/images/bouquet.svg" alt="Illustrated garden bouquet"/><span class="hero-stamp">A LITTLE<br>LOVE IN<br>EVERY DETAIL ✳</span><span class="hero-caption">sweet moments, beautiful memories</span></div></section>
+<div class="promise-strip"><span>✧ Made just for you</span><span>✳ Cakes & bouquets</span><span>◷ A delivery time that suits you</span></div>
+<section class="home-section"><div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR KIND OF JOY</span><h2>What’s the occasion?</h2></div><a asp-controller="Shop" asp-action="Index">Explore all creations ↗</a></div><div class="category-grid">
+<a class="category-card cake-category" asp-controller="Shop" asp-action="Index"><div><span class="eyebrow">SOMETHING SWEET</span><h3>A cake to celebrate.</h3><p>Your flavour. Your finishing touches.</p><span>Make it yours ↗</span></div><img src="~/images/cake.svg" alt="Celebration cake"/></a>
+<a class="category-card flower-category" asp-controller="Shop" asp-action="Index"><div><span class="eyebrow">SOMETHING THOUGHTFUL</span><h3>Say it with blooms.</h3><p>A beautiful gesture, made personal.</p><span>Find your bouquet ↗</span></div><img src="~/images/bouquet.svg" alt="Flower bouquet"/></a></div></section>
+<section class="how-section"><span class="eyebrow">A LITTLE PLANNING, A LOT OF JOY</span><h2>From your idea to their doorstep.</h2><div class="steps"><div><span>01</span><h3>Pick your creation</h3><p>Find a cake or bouquet for your moment.</p></div><div><span>02</span><h3>Make it personal</h3><p>Choose sizes, flavours, wraps, and extras.</p></div><div><span>03</span><h3>Save the date</h3><p>Choose an available delivery slot at least 2 days ahead.</p></div></div></section>
