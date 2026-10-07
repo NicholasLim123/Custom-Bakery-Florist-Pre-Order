@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Custom_Bakery___Florist_Pre_Order.ViewModels.DeliverySlotViewModel>
+<h2>Delivery Schedule</h2>
+<form asp-controller="Admin"
+      asp-action="DeliveryStuff"
+      method="get">
+
+    <input type="hidden"
+           name="id"
+           value="@ViewBag.AdminID" />
+
+    <label>Select Date:</label>
+
+    <input type="date"
+           name="date"
+           value="@ViewBag.SelectedDate.ToString("yyyy-MM-dd")" />
+
+    <button type="submit" class="btn btn-primary">
+        View
+    </button>
+</form>
+<br />
+<table class="table">
+    <thead>
+        <tr>
+            <th>Slot</th>
+            <th>Time</th>
+            <th>Capacity</th>
+            <th>Orders Taken</th>
+            <th>Remaining</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var slot in Model)
+        {
+            <tr>
+                <td>@slot.Name</td>
+
+                <td>
+                    @slot.StartTime - @slot.EndTime
+                </td>
+
+                <td>@slot.Capacity</td>
+
+                <td>@slot.OrdersTaken</td>
+
+                <td>@slot.Remaining</td>
+
+                <td>
+                    @if (slot.IsFull)
+                    {
+                        <span>Full</span>
+                    }
+                    else
+                    {
+                        <span>Available</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a class="btn btn-secondary"
+   asp-controller="Admin"
+   asp-action="Index"
+   asp-route-id="@ViewBag.AdminID">
+    Revert
+</a>

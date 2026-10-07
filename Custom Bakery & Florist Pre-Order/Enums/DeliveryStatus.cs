@@ -4,6 +4,7 @@
     {
         Pending,
         Ongoing,
+        Cancelled,
         Completed,
     }
 }
