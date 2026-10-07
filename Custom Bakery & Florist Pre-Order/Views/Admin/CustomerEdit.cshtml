@@ -1,0 +1,60 @@
+﻿@model Custom_Bakery___Florist_Pre_Order.Models.Customer
+@using Custom_Bakery___Florist_Pre_Order.Enums
+
+<h2>Edit Customer Status</h2>
+
+<p>
+    <strong>Customer:</strong> @Model.CustomerName
+</p>
+
+<p>
+    <strong>Current Status:</strong> @Model.Status
+</p>
+
+<form asp-controller="Admin"
+      asp-action="CustomerEdit"
+      method="post">
+
+    <input type="hidden"
+           name="id"
+           value="@Model.CustomerID" />
+
+    <input type="hidden"
+           name="adminId"
+           value="@ViewBag.AdminID" />
+
+    <div>
+        <label for="status">Status</label>
+
+        <select id="status" name="status" class="form-select">
+            @foreach (var status in Enum.GetValues<UserStatus>())
+            {
+                <option value="@status"
+                        selected="@(Model.Status == status)">
+                    @status
+                </option>
+            }
+        </select>
+    </div>
+    <br />
+    <label for="suspensionPeriod">Suspension Until</label>
+
+    <input type="datetime-local"
+           id="suspensionPeriod"
+           name="suspensionPeriod"
+           value="@(Model.SuspensionPeriod?.ToString("yyyy-MM-ddTHH:mm"))" />
+
+    <br />
+    <br />
+    <button type="submit" class="btn btn-primary">
+        Save
+    </button>
+
+    <a class="btn btn-secondary"
+       asp-controller="Admin"
+       asp-action="CustomerDetails"
+       asp-route-id="@Model.CustomerID"
+       asp-route-adminId="@ViewBag.AdminID">
+        Cancel
+    </a>
+</form>

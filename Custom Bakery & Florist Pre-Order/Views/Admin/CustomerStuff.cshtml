@@ -22,10 +22,18 @@
                 <td>@customer.PreOrders.Count</td>
 
                 <td>
+                    <a class="btn btn-warning"
+                       asp-controller="Admin"
+                       asp-action="CustomerEdit"
+                       asp-route-id="@customer.CustomerID"
+                       asp-route-adminId="@ViewBag.AdminID">
+                        Edit Status
+                    </a>
                     <a class="btn btn-primary"
                        asp-controller="Admin"
                        asp-action="CustomerDetails"
-                       asp-route-id="@customer.CustomerID">
+                       asp-route-id="@customer.CustomerID"
+                       asp-route-adminId="@ViewBag.AdminID">
                         View
                     </a>
                 </td>

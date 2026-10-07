@@ -8,6 +8,11 @@
 
     <p><strong>Status:</strong> @Model.Status</p>
 
+    <p>
+        <strong>Suspension Until:</strong>
+        @(Model.SuspensionPeriod?.ToString("dd/MM/yyyy HH:mm") ?? "Not suspended")
+    </p>
+
     @if (Model.SuspensionPeriod != null)
     {
         <p>
@@ -47,6 +52,9 @@ else
 {
     <p>This customer has no orders.</p>
 }
-<div>
-    <a class="btn btn-secondary" asp-controller="Admin" asp-action="CustomerStuff">Revert</a>
-</div>
+<a class="btn btn-secondary"
+   asp-controller="Admin"
+   asp-action="CustomerStuff"
+   asp-route-id="@ViewBag.AdminID">
+    Revert
+</a>

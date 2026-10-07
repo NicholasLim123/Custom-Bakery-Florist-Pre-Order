@@ -58,7 +58,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             return View(customers);
         }
         [HttpGet]
-        public async Task<IActionResult> CustomerDetails(int id)
+        public async Task<IActionResult> CustomerDetails(int id, int adminid)
         {
             var customer = await db.Customers
                 .Include(c => c.PreOrders)
@@ -67,7 +67,65 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             {
                 return NotFound();
             }
+            ViewBag.AdminID = adminid;
             return View(customer);
+        }
+        [HttpGet]
+        public async Task<IActionResult> CustomerEdit(int id, int adminId)
+        {
+            var customer = await db.Customers
+                .FirstOrDefaultAsync(c => c.CustomerID == id);
+
+            if (customer == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.AdminID = adminId;
+
+            return View(customer);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CustomerEdit(int id,int adminId,UserStatus status,DateTime? suspensionPeriod)
+        {
+            var customer = await db.Customers
+                .FirstOrDefaultAsync(c => c.CustomerID == id);
+
+            if (customer == null)
+                return NotFound();
+
+            if (status == UserStatus.Suspended)
+            {
+                if (suspensionPeriod == null ||
+                    suspensionPeriod <= DateTime.Now)
+                {
+                    ModelState.AddModelError(
+                        "suspensionPeriod",
+                        "Please select a future suspension end time.");
+
+                    ViewBag.AdminID = adminId;
+                    return View(customer);
+                }
+
+                customer.SuspensionPeriod = suspensionPeriod;
+            }
+            else
+            {
+                customer.SuspensionPeriod = null;
+            }
+
+            customer.Status = status;
+
+            await db.SaveChangesAsync();
+
+            return RedirectToAction(
+                "CustomerDetails",
+                new
+                {
+                    id = customer.CustomerID,
+                    adminId = adminId
+                });
         }
         [HttpGet] //the beginning of product related shit (info, management yare yare yada)
         public async Task<IActionResult> ProductStuff(int id)
