@@ -24,6 +24,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Models
 
         public UserStatus Status { get; set; } = UserStatus.Inactive;
         public DateTime? SuspensionPeriod { get; set; }
+        public int LoginAttempts { get; set; }
         public string? Thumbnail { get; set; }
 
         public ICollection<PreOrder> PreOrders { get; set; } = new List<PreOrder>();

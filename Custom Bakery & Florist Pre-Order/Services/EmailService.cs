@@ -30,12 +30,6 @@ namespace Custom_Bakery___Florist_Pre_Order.Services
         {
             var message = new MimeMessage();
 
-            Console.WriteLine(recipientEmail);
-            Console.WriteLine(subject);
-            Console.WriteLine(text);
-            Console.WriteLine(_configuration["Email:FromAddress"]);
-            Console.WriteLine(_configuration["Email:Host"]);
-            Console.WriteLine(_configuration.GetValue<int>("Email:Port"));
             message.From.Add(new MailboxAddress(
                 _configuration["Email:FromName"],
                 _configuration["Email:FromAddress"]));

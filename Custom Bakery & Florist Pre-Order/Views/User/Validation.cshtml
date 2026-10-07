@@ -232,7 +232,7 @@
         <button id="retry-button"
                 class="retry-button"
                 type="button" hidden>
-            Try sending again
+            Resend code
         </button>
 
         <p class="verification-note">
@@ -243,11 +243,9 @@
 
 @section Scripts {
     <script>
-        const email = @Html.Raw(
-            System.Text.Json.JsonSerializer.Serialize(Model.Email));
-
-        const shouldSendCode =
-            @Model.ShouldSendCode.ToString().ToLowerInvariant();
+        const email = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Email));
+        const shouldSendCode = @Model.ShouldSendCode.ToString().ToLowerInvariant();
+        const alreadySending = @Model.Sending.ToString().ToLowerInvariant();
 
         const statusElement = document.getElementById("otp-status");
         const otpForm = document.getElementById("otp-form");
@@ -398,20 +396,21 @@
                     error instanceof Error
                         ? error.message
                         : "Failed to send OTP.";
-
-                retryButton.hidden = false;
             }
             finally {
                 sending = false;
+                retryButton.hidden = false;
             }
         }
 
         retryButton.addEventListener("click", sendOtp);
 
+        console.log("send", shouldSendCode, alreadySending)
         if (shouldSendCode) {
             sendOtp();
         }
         else {
+            retryButton.hidden = false;
             statusElement.dataset.state = "success";
             statusElement.textContent = `OTP already sent to ${email}.`;
             showOtpForm();

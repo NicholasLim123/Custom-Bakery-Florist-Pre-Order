@@ -15,6 +15,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.VisualBasic;
+using Microsoft.Identity.Client.Extensions.Msal;
 
 namespace Custom_Bakery___Florist_Pre_Order.Controllers
 {
@@ -185,24 +187,6 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                 return View(user_view_model);
             }
 
-            // hash password
-            //var hasher = new PasswordHasher<Customer>();
-
-
-
-            //var result = hasher.VerifyHashedPassword(
-            //    customer,
-            //    customer.PasswordHash,
-            //    enteredPassword
-            //);
-
-            //if (result == PasswordVerificationResult.Success)
-            //{
-            //    // Correct password
-            //}
-
-
-
             // create registration
             var hasher = new PasswordHasher<PendingRegistrationViewModel>();
             var registration = new PendingRegistrationViewModel
@@ -242,14 +226,21 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             var model = new ValidationViewModel
             {
                 Email = pendingRegistration.Email,
+                Sending = pendingRegistration.Sending,
                 ShouldSendCode =
-                    pendingRegistration.VerificationCode is null ||
-                    pendingRegistration.VerificationCodeExpiry <= DateTime.UtcNow
+                    !pendingRegistration.Sending &&
+                    (pendingRegistration.VerificationCode is null ||
+                    pendingRegistration.VerificationCodeExpiry <= DateTime.UtcNow)
             };
+
+            pendingRegistration.Sending = true;
+            CachePendingRegistration(pendingRegistration);
 
             return View(model);
         }
 
+        // this HttpPost is fired via fetch in Validation.cshtml, which is why returning a View or RedirectToAction here does nothing, because the behaviour is customized/handled in JS
+        // returning a value here, returns a response to the fetch() called in Validation.cshtml, similar to RemoteFunction in ROBLOX STUDIO
         [HttpPost]
         [AllowAnonymous]
         public async Task<IActionResult> RequestValidation(CancellationToken cancellationToken)
@@ -273,7 +264,9 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             if (pendingRegistration.SendCount >= 3)
             {
+                pendingRegistration.SendCount = 0;
                 pendingRegistration.SendTimeoutUntil = DateTime.UtcNow.AddSeconds(60);
+                CachePendingRegistration(pendingRegistration);
                 return StatusCode(StatusCodes.Status429TooManyRequests, new
                 {
                     message = "Too many verification-code requests."
@@ -286,12 +279,12 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             pendingRegistration.VerificationCodeExpiry = DateTime.UtcNow.AddMinutes(5);
 
             pendingRegistration.SendCount++;
-            pendingRegistration.SendTimeoutUntil = DateTime.UtcNow.AddSeconds(5);
-
+            pendingRegistration.SendTimeoutUntil = DateTime.UtcNow.AddSeconds(10); // set this first to prevent dumbasses trying to crack the code or sum shit
             CachePendingRegistration(pendingRegistration);
 
             try
             {
+                Console.WriteLine("awaiting response:");
                 await email_service.SendEmailAsync(
                     pendingRegistration.Email,
                     "Verification",
@@ -303,6 +296,11 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     """
                     );
 
+                pendingRegistration.Sending = false;
+                pendingRegistration.SendTimeoutUntil = DateTime.UtcNow.AddSeconds(5); // reset to 5 seconds
+                CachePendingRegistration(pendingRegistration);
+
+                Console.WriteLine("got");
                 return Ok(new
                 {
                     message = $"OTP sent to {pendingRegistration.Email}!",
@@ -348,7 +346,9 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
             if (pendingRegistration.IncorrectCodeAttempts >= 5)
             {
-                return ShowError("Too many incorrect attempts. Please restart registration.");
+                Console.WriteLine("Too many incorrect attempts. Please restart registration.");
+                TempData["Error"] = "Too many incorrect attempts. Please restart registration.";
+                return RedirectToAction(nameof(Register));
             }
 
             if (pendingRegistration.VerificationCode is null ||
@@ -438,6 +438,30 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                 return View();
             }
 
+            // before loggin in, check for user status
+
+            if (user_data.Status == Enums.UserStatus.Inactive)
+            {
+                TempData["Error"] = "User account is deactivated, please contact an admin to re-activate your account.";
+                return View();
+            }
+
+            if (user_data.Status == Enums.UserStatus.Suspended && user_data.SuspensionPeriod is DateTime suspended_until)
+            {
+                if (suspended_until > DateTime.UtcNow)
+                {
+                    // still suspended
+                    TempData["Error"] = $"Account suspended until {suspended_until}.";
+                    return View();
+                }
+
+                // not suspended anymore
+                user_data.SuspensionPeriod = null;
+                user_data.LoginAttempts = 0;
+            }
+
+            user_data.Status = Enums.UserStatus.Active;
+
             // makes sure password match
             var hasher = new PasswordHasher<Customer>();
             var result = hasher.VerifyHashedPassword(user_data, user_data.PasswordHash, model.Password);
@@ -445,6 +469,18 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             if (result == PasswordVerificationResult.Failed)
             {
                 ModelState.AddModelError(nameof(model.Password), "Password does not match.");
+
+                if (user_data.LoginAttempts >= 5)
+                {
+                    user_data.Status = Enums.UserStatus.Suspended;
+                    user_data.SuspensionPeriod = DateTime.UtcNow.AddMinutes(5);
+                    user_data.LoginAttempts = 0;
+
+                    TempData["Error"] = "Too many attempts, your account has been suspended.";
+                    return View();
+                }
+
+                user_data.LoginAttempts++;
                 return View();
             }
 
@@ -479,7 +515,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        public async Task<IActionResult> Home()
+        public async Task<IActionResult> Home(IFormFile file)
         {
             // not implicitly checking if it is authorized here or not because the data annotation [Authorize] already does that
             var user_data = (await GetUserDataAsync()).UserData;

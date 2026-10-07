@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Custom_Bakery___Florist_Pre_Order</RootNamespace>
+    <UserSecretsId>f4386d95-a905-4798-8195-19ee31f66df2</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

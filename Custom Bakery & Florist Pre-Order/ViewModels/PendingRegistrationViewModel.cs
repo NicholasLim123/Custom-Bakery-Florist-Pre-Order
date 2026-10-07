@@ -10,6 +10,7 @@ namespace Custom_Bakery___Florist_Pre_Order.ViewModels
         public string? VerificationCode { get; set; }
         public DateTime? VerificationCodeExpiry { get; set; }
 
+        public bool Sending { get; set; } = false;
         public int SendCount { get; set; } = 0;
         public DateTime? SendTimeoutUntil { get; set; }
 
