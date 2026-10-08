@@ -37,6 +37,14 @@ In Development, an optional ignored `appsettings.Development.local.json` overrid
 
 For this workspace, a separate demo database `ButterBloom_Codex_20261007` was created on `.\\SQLEXPRESS04`. Its local configuration has a generated password for `shopmanager`; it is excluded from Git. A demo customer is `previewcustomer` / `Demo-Customer-2026!`. All of this is sample data.
 
+## Catalog deletion
+
+Managers can delete products, categories, option groups, and individual options from **Catalog & options**, with a confirmation before deletion. Products and options referenced by orders are protected to preserve order history. For an ordered product, turn off its availability instead.
+
+Deleting an unused group also deletes its options. Categories must have no products or groups before deletion. Individual option deletion cannot leave fewer choices than the group's minimum selections. No database migration is required.
+
+Run deletion checks using `--catalog-delete` with `WORKFLOW_TEST_CONNECTION` pointing to a fresh database whose name contains `ButterBloom_Codex_CatalogDelete_Test`.
+
 ## Thumbnails
 
 Customers can upload or remove their profile picture through **My account → Edit profile picture**. Shop managers can upload, replace, or remove a product thumbnail through **Catalog & options → Edit**.

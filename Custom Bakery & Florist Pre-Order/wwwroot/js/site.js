@@ -11,6 +11,9 @@ document.querySelectorAll('img[data-fallback]').forEach(image => {
 document.querySelectorAll('form[data-confirm]').forEach(form => form.addEventListener('submit', event => {
     if (!confirm(form.dataset.confirm)) event.preventDefault();
 }));
+document.querySelectorAll('button[data-delete-confirm]').forEach(button => button.addEventListener('click', event => {
+    if (!confirm(button.dataset.deleteConfirm)) event.preventDefault();
+}));
 const customize = document.getElementById('customize-form');
 if (customize) {
     const quantity = document.getElementById('quantity');

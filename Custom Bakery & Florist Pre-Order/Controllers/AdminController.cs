@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 namespace Custom_Bakery___Florist_Pre_Order.Controllers;
 [Authorize(Roles = "Admin")]
-public class AdminController(AppDbContext db, OrderService orders, ShopClock clock, ThumbnailService thumbnails) : Controller
+public class AdminController(AppDbContext db, OrderService orders, ShopClock clock, ThumbnailService thumbnails, CatalogDeletionService catalogDeletion) : Controller
 {
     [AllowAnonymous, HttpGet] public IActionResult Login() => View();
     [AllowAnonymous, HttpPost]
@@ -63,6 +63,22 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
         return View(await db.Products.Include(p => p.Category).ToListAsync());
     }
     public IActionResult ProductDetails(int id) => RedirectToAction(nameof(EditProduct), new { id });
+    [HttpPost] public Task<IActionResult> DeleteProduct(int id) => DeleteCatalogItem("product", id);
+    [HttpPost] public Task<IActionResult> DeleteCategory(int id) => DeleteCatalogItem("category", id);
+    [HttpPost] public Task<IActionResult> DeleteGroup(int id) => DeleteCatalogItem("group", id);
+    [HttpPost] public Task<IActionResult> DeleteOption(int id) => DeleteCatalogItem("option", id);
+
+    private async Task<IActionResult> DeleteCatalogItem(string kind, int id)
+    {
+        try
+        {
+            if (!ModelState.IsValid || id <= 0) throw new InvalidOperationException("Choose a valid catalog item.");
+            await catalogDeletion.DeleteAsync(kind, id);
+            TempData["Success"] = "Catalog item deleted.";
+        }
+        catch (InvalidOperationException error) { TempData["Error"] = error.Message; }
+        return RedirectToAction(nameof(ProductStuff));
+    }
     public async Task<IActionResult> EditProduct(int? id)
     {
         ViewBag.Categories = await db.ProductCategories.ToListAsync();

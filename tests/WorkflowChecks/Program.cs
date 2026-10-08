@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 if (args.FirstOrDefault() == "--http") { await HttpChecks.RunAsync(args[1]); return; }
 if (args.FirstOrDefault() == "--thumbnails") { await ThumbnailChecks.RunAsync(); return; }
 if (args.FirstOrDefault() == "--thumbnail-http") { await ThumbnailHttpChecks.RunAsync(args[1]); return; }
+if (args.FirstOrDefault() == "--catalog-delete") { await CatalogDeletionChecks.RunAsync(); return; }
 
 var connection = Environment.GetEnvironmentVariable("WORKFLOW_TEST_CONNECTION") ?? throw new InvalidOperationException("Set WORKFLOW_TEST_CONNECTION to an isolated test database.");
 if (!connection.Contains("ButterBloom_Codex_Test", StringComparison.Ordinal)) throw new InvalidOperationException("Use a database named ButterBloom_Codex_Test… to avoid changing real data.");
