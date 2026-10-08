@@ -312,7 +312,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
                     expiry = pendingRegistration.VerificationCodeExpiry
                 });
             }
-            catch (Exception)
+            catch (Exception err)
             {
                 // Permit another attempt because this email was not sent.
                 pendingRegistration.VerificationCode = null;
@@ -323,7 +323,7 @@ namespace Custom_Bakery___Florist_Pre_Order.Controllers
 
                 return StatusCode(StatusCodes.Status500InternalServerError, new
                 {
-                    message = "Failed to send the verification email. Please try again."
+                    message = $"Failed to send the verification email. Please try again. {err}"
                 });
             }
         }
