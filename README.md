@@ -2,8 +2,10 @@
 
 ASP.NET Core 10 MVC / EF Core 10 / SQL Server. This branch continues the existing `rel/1.0` implementation.
 
-Tis my agent
-![Image description](images/screenshot.png)
+## Tis my agent<br/>
+![agent](images/agent.png)
+<br/>
+Majin Buu in the form of Kirby
 
 ## Features
 
