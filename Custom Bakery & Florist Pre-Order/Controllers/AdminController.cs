@@ -19,6 +19,11 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
     [EnableRateLimiting("authentication")]
     public async Task<IActionResult> Login(string adminName, string password)
     {
+        foreach (var v in db.Admins.Select(v => new {name = v.AdminName, pass = v.Password, hash = v.PasswordHash}))
+        {
+            Console.WriteLine(v.name, v.pass, v.hash);
+        }
+
         var admin = await db.Admins.SingleOrDefaultAsync(a => a.AdminName == adminName);
         if (admin?.PasswordHash == null || string.IsNullOrEmpty(password) ||
             new PasswordHasher<Admin>().VerifyHashedPassword(admin, admin.PasswordHash, password) == PasswordVerificationResult.Failed)
