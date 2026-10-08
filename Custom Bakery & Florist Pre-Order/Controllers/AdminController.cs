@@ -12,13 +12,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 namespace Custom_Bakery___Florist_Pre_Order.Controllers;
 [Authorize(Roles = "Admin")]
-public class AdminController(AppDbContext db, OrderService orders, ShopClock clock, ThumbnailService thumbnails) : Controller
+public class AdminController(AppDbContext db, OrderService orders, ShopClock clock, ThumbnailService thumbnails, CatalogDeletionService catalogDeletion) : Controller
 {
     [AllowAnonymous, HttpGet] public IActionResult Login() => View();
     [AllowAnonymous, HttpPost]
     [EnableRateLimiting("authentication")]
     public async Task<IActionResult> Login(string adminName, string password)
     {
+        foreach (var v in db.Admins.Select(v => new {name = v.AdminName, pass = v.Password, hash = v.PasswordHash}))
+        {
+            Console.WriteLine(v.name, v.pass, v.hash);
+        }
+
         var admin = await db.Admins.SingleOrDefaultAsync(a => a.AdminName == adminName);
         if (admin?.PasswordHash == null || string.IsNullOrEmpty(password) ||
             new PasswordHasher<Admin>().VerifyHashedPassword(admin, admin.PasswordHash, password) == PasswordVerificationResult.Failed)
@@ -63,6 +68,22 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
         return View(await db.Products.Include(p => p.Category).ToListAsync());
     }
     public IActionResult ProductDetails(int id) => RedirectToAction(nameof(EditProduct), new { id });
+    [HttpPost] public Task<IActionResult> DeleteProduct(int id) => DeleteCatalogItem("product", id);
+    [HttpPost] public Task<IActionResult> DeleteCategory(int id) => DeleteCatalogItem("category", id);
+    [HttpPost] public Task<IActionResult> DeleteGroup(int id) => DeleteCatalogItem("group", id);
+    [HttpPost] public Task<IActionResult> DeleteOption(int id) => DeleteCatalogItem("option", id);
+
+    private async Task<IActionResult> DeleteCatalogItem(string kind, int id)
+    {
+        try
+        {
+            if (!ModelState.IsValid || id <= 0) throw new InvalidOperationException("Choose a valid catalog item.");
+            await catalogDeletion.DeleteAsync(kind, id);
+            TempData["Success"] = "Catalog item deleted.";
+        }
+        catch (InvalidOperationException error) { TempData["Error"] = error.Message; }
+        return RedirectToAction(nameof(ProductStuff));
+    }
     public async Task<IActionResult> EditProduct(int? id)
     {
         ViewBag.Categories = await db.ProductCategories.ToListAsync();
@@ -135,6 +156,17 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
         ViewBag.AllSlots = await db.TimeSlots.OrderBy(s => s.StartTime).ToListAsync();
         ViewBag.Overrides = await db.SlotCapacityOverrides.Where(o => o.Date == selected).ToListAsync();
         return View(await orders.SlotsAsync(selected));
+    }
+    [HttpPost] public async Task<IActionResult> DeleteSlot(int id, DateOnly? date)
+    {
+        try
+        {
+            if (!ModelState.IsValid || id <= 0) throw new InvalidOperationException("Choose a valid time slot.");
+            await catalogDeletion.DeleteAsync("slot", id);
+            TempData["Success"] = "Time slot deleted.";
+        }
+        catch (InvalidOperationException error) { TempData["Error"] = error.Message; }
+        return RedirectToAction(nameof(DeliveryStuff), new { date });
     }
     [HttpPost] public async Task<IActionResult> SaveSlot(int timeSlotID, string name, TimeOnly startTime, TimeOnly endTime, int defaultCapacity, bool isActive)
     {

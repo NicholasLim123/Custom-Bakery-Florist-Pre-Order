@@ -17,6 +17,7 @@ if (builder.Environment.IsDevelopment())
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<ThumbnailService>();
+builder.Services.AddScoped<CatalogDeletionService>();
 builder.Services.AddSingleton<ShopClock>();
 builder.Services.AddScoped<AccountCookieEvents>();
 builder.Services.AddRateLimiter(options =>
