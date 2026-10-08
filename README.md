@@ -2,6 +2,9 @@
 
 ASP.NET Core 10 MVC / EF Core 10 / SQL Server. This branch continues the existing `rel/1.0` implementation.
 
+Tis my agent
+![Image description](images/screenshot.png)
+
 ## Features
 
 - Responsive storefront with original cake and bouquet illustrations, searchable catalog, category filters, and customization.
