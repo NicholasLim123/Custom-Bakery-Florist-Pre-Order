@@ -16,6 +16,13 @@ public static class CatalogDeletionChecks
         await using var db=new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection).Options);
         await db.Database.MigrateAsync();
         var service=new CatalogDeletionService(db,new OrderService(db,new ShopClock()),new ThumbnailService(new TestEnvironment()));
+        var unusedSlot=new TimeSlot {Name="Unused slot",StartTime=new(13,0),EndTime=new(15,0),DefaultCapacity=5,IsActive=true};
+        db.Add(unusedSlot); await db.SaveChangesAsync();
+        db.SlotCapacityOverrides.Add(new(){TimeSlotID=unusedSlot.TimeSlotID,Date=new(2030,1,1),Capacity=2});
+        await db.SaveChangesAsync();
+        await service.DeleteAsync("slot",unusedSlot.TimeSlotID);
+        Check(!await db.TimeSlots.AnyAsync(s=>s.TimeSlotID==unusedSlot.TimeSlotID) && !await db.SlotCapacityOverrides.AnyAsync(o=>o.TimeSlotID==unusedSlot.TimeSlotID),"Unused time slot and overrides deleted together");
+        await Reject(()=>service.DeleteAsync("slot",int.MaxValue),"Missing time slot handled");
         var category=new ProductCategory {CategoryName="Deletion test"};
         db.Add(category); await db.SaveChangesAsync();
         var product=new Product {CategoryID=category.CategoryID,ProductName="Unused product",Price=10};
@@ -49,13 +56,17 @@ public static class CatalogDeletionChecks
             DeliveryAddress="Test address",Phone="0123456789",SubmissionID=Guid.NewGuid(),Products=[new(){ProductID=historicalProduct.ProductID,ProductName="Ordered product snapshot",BasePrice=20,Quantity=1,
                 Options=[new(){OptionID=selected,OptionName="Small size snapshot",BasePrice=0}]}]};
         db.Add(order); await db.SaveChangesAsync();
+        await Reject(()=>service.DeleteAsync("slot",slot.TimeSlotID),"Booked time slot protected");
+        order.Status=Custom_Bakery___Florist_Pre_Order.Enums.DeliveryStatus.Cancelled;
+        await db.SaveChangesAsync();
+        await Reject(()=>service.DeleteAsync("slot",slot.TimeSlotID),"Time slot with cancelled order history protected");
         await Reject(()=>service.DeleteAsync("product",historicalProduct.ProductID),"Ordered product protected");
         await Reject(()=>service.DeleteAsync("option",selected),"Ordered option protected");
         await Reject(()=>service.DeleteAsync("group",required.OptionGroupID),"Group with historical options protected");
         Check(await db.PreOrders.AnyAsync(o=>o.PreOrderID==order.PreOrderID) && await db.PreOrderItemOptions.AnyAsync(o=>o.OptionID==selected),"Order history preserved");
         await Reject(()=>service.DeleteAsync("product",int.MaxValue),"Missing item handled");
         Check(typeof(AdminController).GetCustomAttributes(typeof(AuthorizeAttribute),true).Cast<AuthorizeAttribute>().Any(a=>a.Roles=="Admin"),"Delete actions require admin role");
-        foreach(var action in new[]{"DeleteProduct","DeleteCategory","DeleteGroup","DeleteOption"})
+        foreach(var action in new[]{"DeleteProduct","DeleteCategory","DeleteGroup","DeleteOption","DeleteSlot"})
             Check(typeof(AdminController).GetMethod(action)!.GetCustomAttributes(typeof(HttpPostAttribute),true).Length==1,action+" accepts POST only");
         Console.WriteLine("All catalog deletion checks passed.");
     }

@@ -39,6 +39,8 @@ For this workspace, a separate demo database `ButterBloom_Codex_20261007` was cr
 
 ## Catalog deletion
 
+Managers can also delete unused time slots from **Delivery capacity → Time slots**. Deletion removes the slot's date overrides. Any slot referenced by an order, including a cancelled order, is protected; turn off Active once upcoming bookings are resolved to retire it. No database migration is required.
+
 Managers can delete products, categories, option groups, and individual options from **Catalog & options**, with a confirmation before deletion. Products and options referenced by orders are protected to preserve order history. For an ordered product, turn off its availability instead.
 
 Deleting an unused group also deletes its options. Categories must have no products or groups before deletion. Individual option deletion cannot leave fewer choices than the group's minimum selections. No database migration is required.

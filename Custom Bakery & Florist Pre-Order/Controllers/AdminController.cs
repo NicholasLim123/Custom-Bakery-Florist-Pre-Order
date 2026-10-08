@@ -157,6 +157,17 @@ public class AdminController(AppDbContext db, OrderService orders, ShopClock clo
         ViewBag.Overrides = await db.SlotCapacityOverrides.Where(o => o.Date == selected).ToListAsync();
         return View(await orders.SlotsAsync(selected));
     }
+    [HttpPost] public async Task<IActionResult> DeleteSlot(int id, DateOnly? date)
+    {
+        try
+        {
+            if (!ModelState.IsValid || id <= 0) throw new InvalidOperationException("Choose a valid time slot.");
+            await catalogDeletion.DeleteAsync("slot", id);
+            TempData["Success"] = "Time slot deleted.";
+        }
+        catch (InvalidOperationException error) { TempData["Error"] = error.Message; }
+        return RedirectToAction(nameof(DeliveryStuff), new { date });
+    }
     [HttpPost] public async Task<IActionResult> SaveSlot(int timeSlotID, string name, TimeOnly startTime, TimeOnly endTime, int defaultCapacity, bool isActive)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3 || endTime <= startTime || defaultCapacity < 0 || defaultCapacity > 1000)

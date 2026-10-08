@@ -10,6 +10,13 @@ public class CatalogDeletionService(AppDbContext db, OrderService orders, Thumbn
         await using var transaction = await orders.LockAsync();
         switch (kind)
         {
+            case "slot":
+                var slot = await db.TimeSlots.FindAsync(id) ?? throw new InvalidOperationException("Time slot not found.");
+                if (await db.PreOrders.AnyAsync(o => o.TimeSlotID == id))
+                    throw new InvalidOperationException("This time slot appears in an order and cannot be deleted. Turn off Active when it has no upcoming bookings instead.");
+                db.SlotCapacityOverrides.RemoveRange(await db.SlotCapacityOverrides.Where(o => o.TimeSlotID == id).ToListAsync());
+                db.TimeSlots.Remove(slot);
+                break;
             case "product":
                 var product = await db.Products.FindAsync(id) ?? throw new InvalidOperationException("Product not found.");
                 if (await db.PreOrderItems.AnyAsync(i => i.ProductID == id))
