@@ -9,7 +9,7 @@ public class MediaController(ThumbnailService thumbnails) : Controller
     {
         var path = thumbnails.Find(name);
         if (path == null) return NotFound();
-        var contentType = Path.GetExtension(path) switch { ".png" => "image/png", ".jpg" => "image/jpeg", _ => "image/webp" };
+        var contentType = Path.GetExtension(path) switch { ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg", _ => "image/webp" };
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         // Open first to avoid returning a stale path while another request replaces an image.
         try { return File(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete), contentType); }
